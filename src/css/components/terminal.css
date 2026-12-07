@@ -299,9 +299,11 @@
   /* ---- State ------------------------------------------------------------- */
 
   /* A dimmed input row rather than a color change: the output may be frozen or
-     erroring, and a user needs to know the session is over, not merely idle. */
+     erroring, and a user needs to know the session is over, not merely idle.
+     0.7 is the most the green prompt can fade and still hold 4.5:1 on the
+     terminal background (0.6 left it at 4.3:1). */
   .fc-terminal[data-fc-state="disconnected"] .fc-terminal__input-row {
-    opacity: 0.6;
+    opacity: 0.7;
   }
 
   @media (forced-colors: active) {

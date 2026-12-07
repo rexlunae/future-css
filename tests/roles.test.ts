@@ -157,5 +157,7 @@ describe("text utilities", () => {
     const utilities = read("utilities.css");
     assert.match(utilities, /\.fc-u-text-default\s*\{\s*color:\s*var\(--fc-content-fg,\s*var\(--fc-color-text-default\)\)/);
     assert.match(utilities, /\.fc-u-text-muted\s*\{\s*color:\s*var\(--fc-content-muted,\s*var\(--fc-color-text-muted\)\)/);
+    assert.match(utilities, /\.fc-u-text-accent\s*\{\s*color:\s*var\(--fc-content-link,\s*var\(--fc-color-accent-text\)\)/);
+    assert.match(utilities, /\.fc-u-text-danger\s*\{\s*color:\s*var\(--fc-content-danger,\s*var\(--fc-color-danger-text\)\)/);
   });
 });

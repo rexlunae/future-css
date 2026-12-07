@@ -106,8 +106,8 @@
    */
   .fc-u-text-default { color: var(--fc-content-fg, var(--fc-color-text-default)); }
   .fc-u-text-muted { color: var(--fc-content-muted, var(--fc-color-text-muted)); }
-  .fc-u-text-accent { color: var(--fc-color-accent-text); }
-  .fc-u-text-danger { color: var(--fc-color-danger-text); }
+  .fc-u-text-accent { color: var(--fc-content-link, var(--fc-color-accent-text)); }
+  .fc-u-text-danger { color: var(--fc-content-danger, var(--fc-color-danger-text)); }
 
   .fc-u-bg-canvas { background-color: var(--fc-color-bg-canvas); }
   .fc-u-bg-surface { background-color: var(--fc-color-bg-surface); }

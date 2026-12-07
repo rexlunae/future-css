@@ -101,8 +101,9 @@
   }
 
   /* A link keeps the page's link colour by default, which is unreadable on the
-     inverse scrim; it takes the caption's colour and keeps its underline. */
-  .fc-carousel__caption a {
+     inverse scrim; it takes the caption's colour and keeps its underline. A
+     link styled as a button paints its own fill and keeps its own colour. */
+  .fc-carousel__caption a:not(.fc-btn) {
     color: inherit;
     text-decoration-line: underline;
   }

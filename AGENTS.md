@@ -241,6 +241,27 @@ eventually be deleted by a frustrated contributor.
 
 ---
 
+## Consumers: fc-dioxus and applications
+
+future-css is consumed through [fc-dioxus](https://github.com/rexlunae/fc-dioxus), which
+gives every class a typed Dioxus API, and applications such as Agent 206 use those APIs
+rather than writing class strings. So:
+
+- **A class added here is not done until fc-dioxus wraps it.** That includes layout
+  primitives, type roles and utilities, not only component files. The fc-dioxus pin
+  bump that brings the class adds its component, prop or `Utility` variant in the same
+  pull request; fc-dioxus's coverage test fails on any class its fixture page does not
+  render.
+- **A general-purpose class an application wrote for itself belongs here.** When a
+  consumer's own stylesheet grows a layout helper, text style or utility that any app
+  could use, move it here, then wrap it in fc-dioxus, then delete the copy.
+- **Text must be readable on every surface it can sit on.** fc-dioxus's browser suite
+  measures every text node on its fixture page against what is painted behind it, in
+  light and dark and on every stock preset, and fails below WCAG AA, including the
+  gradient and layered backgrounds axe-core reports as incomplete. A colour change here
+  that breaks it is a bug here. In particular, a part that sets a background must also
+  set its text colour (or read `--fc-content-fg`/`-muted`), and the reverse.
+
 ## Verification expectations
 
 - Never report a task as complete with a failing `npm run check`.

@@ -276,8 +276,11 @@
      * selected text by default. These are private names: assigning the public
      * slots here would discard a value the consumer set on an ancestor.
      */
-    --fc-nav-current-meta: var(--fc-nav-selected-fg, var(--fc-color-text-subtle));
+    --fc-nav-current-meta: var(--fc-nav-selected-fg, var(--fc-color-accent-text));
     --fc-nav-current-focus: var(--fc-nav-selected-fg, var(--fc-color-focus-ring));
+    /* A muted pill under selected text is unreadable once the selection is a
+       solid fill; a tint of the count's own colour works on any selected surface. */
+    --fc-nav-current-meta-bg: color-mix(in oklab, currentColor calc(var(--fc-opacity-hover-overlay) * 100%), transparent);
     border-inline-start-color: var(--fc-color-accent-border);
     font-weight: var(--fc-font-weight-medium);
   }
@@ -328,7 +331,7 @@
     flex-shrink: 0;
     min-inline-size: 1.25rem;
     padding-inline: var(--fc-space-1-5);
-    background-color: var(--fc-color-bg-muted);
+    background-color: var(--fc-nav-current-meta-bg, var(--fc-color-bg-muted));
     color: var(--fc-nav-meta-fg, var(--fc-nav-current-meta, var(--fc-color-text-muted)));
     border-radius: var(--fc-radius-full);
     font-size: var(--fc-font-size-xs);

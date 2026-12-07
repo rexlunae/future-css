@@ -100,6 +100,13 @@
     font-weight: var(--fc-font-weight-medium);
   }
 
+  /* A link keeps the page's link colour by default, which is unreadable on the
+     inverse scrim; it takes the caption's colour and keeps its underline. */
+  .fc-carousel__caption a {
+    color: inherit;
+    text-decoration-line: underline;
+  }
+
   /* Hero: one large item at a time, with the next just visible. */
   .fc-carousel--hero {
     --fc-carousel-item: 85%;

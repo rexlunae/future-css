@@ -44,6 +44,16 @@
     border: var(--fc-border-width-control, var(--fc-border-width-thin)) solid transparent;
     border-radius: var(--fc-btn-radius, var(--fc-radius-lg));
 
+    /*
+     * A button with no variant still sets both colours. The reset makes a
+     * button inherit its text colour but leaves the UA's ButtonFace fill, so a
+     * bare .fc-btn on a card painted muted text on the system grey: 2.8:1 in
+     * dark mode. Every variant below replaces this pair.
+     */
+    background-color: var(--fc-color-bg-surface);
+    color: var(--fc-color-text-default);
+    border-color: var(--fc-color-border-interactive);
+
     font-family: inherit;
     font-size: var(--fc-font-size-sm);
     font-weight: var(--fc-font-weight-medium);

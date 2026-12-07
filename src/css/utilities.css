@@ -138,6 +138,38 @@
     white-space: pre-wrap;
   }
 
+  /*
+   * Break anywhere. Ids, hashes, paths and URLs have no break opportunities, so
+   * one of them in a narrow column forces the whole page to scroll sideways.
+   * `anywhere`, unlike `break-word`, also lowers the min-content size, which is
+   * what lets a flex or grid item holding one actually shrink.
+   */
+  .fc-u-break-anywhere {
+    overflow-wrap: anywhere;
+  }
+  /* Monospace for identifiers and figures shown outside a code block. */
+  .fc-u-mono {
+    font-family: var(--fc-font-family-mono);
+  }
+  /*
+   * One click selects the whole value. For a generated key or recovery code
+   * the user must copy exactly; a partial drag selection is the usual failure.
+   */
+  .fc-u-select-all {
+    user-select: all;
+  }
+  /*
+   * Overline: a small, tracked, upper-case kicker above a heading or a group.
+   * Built from the scale tokens rather than a type role, so it adds nothing to
+   * the foundation every page loads. The case change is presentation only:
+   * write the text in sentence case, which screen readers and caseless scripts
+   * then receive unchanged.
+   */
+  .fc-u-overline {
+    font: var(--fc-font-weight-semibold) var(--fc-font-size-2xs)/var(--fc-line-height-snug) var(--fc-font-family-sans);
+    letter-spacing: var(--fc-tracking-wide);
+    text-transform: uppercase;
+  }
   /* Scroll behaviour. The smooth variant is opt-in so reduced motion is safe. */
   .fc-u-scroll-smooth {
     scroll-behavior: smooth;

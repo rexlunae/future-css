@@ -151,6 +151,10 @@
     }
 
     .fc-carousel__caption {
+      --fc-content-fg: CanvasText;
+      --fc-content-muted: CanvasText;
+      --fc-content-danger: CanvasText;
+      --fc-content-link: CanvasText;
       background-color: Canvas;
       color: CanvasText;
     }

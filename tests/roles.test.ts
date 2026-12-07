@@ -161,3 +161,24 @@ describe("text utilities", () => {
     assert.match(utilities, /\.fc-u-text-danger\s*\{\s*color:\s*var\(--fc-content-danger,\s*var\(--fc-color-danger-text\)\)/);
   });
 });
+
+describe("carousel caption", () => {
+  // The caption is an inverse scrim. A ghost or subtle button in it reads
+  // --fc-content-fg, and a secondary button's hover fill used to be a
+  // translucent tint, so both put the page's default text on the scrim.
+  it("sets the content context to its inverse surface", () => {
+    const carousel = read("components/carousel.css");
+    const caption = carousel.match(/\.fc-carousel__caption\s*\{([^}]*)\}/)?.[1] ?? "";
+    assert.match(caption, /--fc-content-fg:\s*var\(--fc-color-text-inverse\)/);
+    assert.match(caption, /--fc-content-muted:\s*var\(--fc-color-text-inverse(-muted)?\)/);
+  });
+
+  it("does not see through a secondary button's hover or pressed fill", () => {
+    const button = read("components/button.css");
+    for (const state of ["hover", "active"]) {
+      const rules = [...button.matchAll(new RegExp(`\\.fc-btn--secondary:${state},\\s*\\.fc-btn--cancel:${state}\\s*\\{([^}]*)\\}`, "g"))];
+      const fill = rules.map((rule) => rule[1]).find((body) => /background-color/.test(body)) ?? "";
+      assert.match(fill, /background-color:[^;]*var\(--fc-color-bg-surface\)\)/, `secondary :${state} fill must mix over the surface`);
+    }
+  });
+});

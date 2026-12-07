@@ -161,6 +161,8 @@
    * the user must copy exactly; a partial drag selection is the usual failure.
    */
   .fc-u-select-all {
+    /* Safari in the supported range reads only the prefixed property. */
+    -webkit-user-select: all;
     user-select: all;
   }
   /*

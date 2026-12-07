@@ -96,6 +96,12 @@
     padding: var(--fc-space-3);
     background-color: var(--fc-color-bg-inverse);
     color: var(--fc-color-text-inverse);
+    /* Content on the scrim (links, ghost and subtle buttons) takes the inverse
+       foreground, as on any surface that sets its own content context. */
+    --fc-content-fg: var(--fc-color-text-inverse);
+    --fc-content-muted: var(--fc-color-text-inverse);
+    --fc-content-link: var(--fc-color-text-inverse);
+    --fc-content-danger: var(--fc-color-text-inverse);
     font-size: var(--fc-font-size-sm);
     font-weight: var(--fc-font-weight-medium);
   }

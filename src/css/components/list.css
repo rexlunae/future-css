@@ -179,7 +179,11 @@
     background-color: color-mix(in oklab, currentColor calc(var(--fc-opacity-pressed-overlay) * 100%), transparent);
   }
 
+  /* A selected row paints its own surface, so its text leaves the surrounding
+     content color (a feature card's ink) for the selection's own pair. */
   .fc-list__item:has([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
+    --fc-content-fg: var(--fc-color-selected-fg);
+    --fc-content-muted: var(--fc-color-text-muted);
     background-color: var(--fc-color-selected-bg);
     color: var(--fc-color-selected-fg);
   }
@@ -196,9 +200,12 @@
 
   /* ---- Forced colors --------------------------------------------------- */
 
-  /* The selected fill is discarded; Highlight restates it. */
+  /* The selected fill is discarded; Highlight restates it. The row opts out of
+     forced colors, so its slots must take HighlightText too. */
   @media (forced-colors: active) {
     .fc-list__item:has([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
+      --fc-content-fg: HighlightText;
+      --fc-content-muted: HighlightText;
       background-color: Highlight;
       color: HighlightText;
       forced-color-adjust: none;

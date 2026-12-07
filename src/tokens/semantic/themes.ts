@@ -46,15 +46,23 @@ export const paletteSets: Record<string,SchemeColors> = Object.fromEntries(theme
 ]));
 
 // Tinted neutral surfaces carry the palette through the whole workspace while
-// retaining each role's luminance endpoint and its declared contrast edges.
+// retaining each role's luminance endpoint and its declared contrast edges. The
+// tint has to be strong enough to read as the palette's color, not as grey: dark
+// surfaces carry a fixed chroma, and light ones scale with their distance from
+// white (white itself cannot hold chroma, so the page's white cards stay white
+// and the canvas, sunken, subtle and muted surfaces around them carry the hue).
+// The default palette has no hue of its own for accents but still tints its
+// surfaces with the accent's blue, so Future is not the only grey design.
+const surfaceRoles = ['bg-canvas','bg-surface','bg-raised','bg-overlay','bg-sunken','bg-subtle','bg-muted'];
 for (const palette of themePalettes) {
-  if (palette.hue === null || palette.id === 'ink') continue;
+  if (palette.id === 'ink') continue;
+  const hue = palette.hue ?? 255;
   const colors = paletteSets[palette.id]!;
-  for (const role of ['bg-canvas','bg-surface','bg-raised','bg-overlay','bg-sunken','bg-subtle','bg-muted']) {
+  for (const role of surfaceRoles) {
     const pair = colors[role]!;
     colors[role] = {
-      light: {...pair.light, h: palette.hue, c: Math.min(0.025, (1-pair.light.l)*0.35)},
-      dark: {...pair.dark, h: palette.hue, c: 0.018},
+      light: {...pair.light, h: hue, c: Math.min(0.045, (1-pair.light.l)*1.2)},
+      dark: {...pair.dark, h: hue, c: pair.dark.l < 0.05 ? 0.012 : 0.04},
     };
   }
 }

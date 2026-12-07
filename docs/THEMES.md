@@ -103,7 +103,10 @@ stock Custom palette clears color overrides. Imported color pairs use the same c
 `fc-card--feature` is the shipped feature surface, using each theme's feature
 background, foreground and gradient. Tinted designs also style cards, composers
 and mastheads; palette-tinted canvas and neutral surfaces carry color through the
-workspace. Blueprint uses dashed card borders; flat, edge, soft and lifted
+workspace. Every palette except Ink tints them strongly enough to read as its hue, not
+as grey: dark surfaces at a fixed chroma, light ones in proportion to their distance
+from white, so white cards stay white on a tinted canvas. The default palette tints
+its surfaces with the accent's blue. Blueprint uses dashed card borders; flat, edge, soft and lifted
 presets provide distinct elevation. No appearance rule requires a demo class.
 
 ## Custom/loadable themes use TOML

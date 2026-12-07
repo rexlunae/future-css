@@ -98,9 +98,14 @@
   .fc-u-text-center { text-align: center; }
   .fc-u-text-end { text-align: end; }
 
-  /* Colour utilities, restricted to tokens -- never a literal colour. */
-  .fc-u-text-default { color: var(--fc-color-text-default); }
-  .fc-u-text-muted { color: var(--fc-color-text-muted); }
+  /*
+   * Colour utilities, restricted to tokens -- never a literal colour.
+   * Text colours read the surface's content context first: a feature card or
+   * an alert sets --fc-content-fg/-muted to colours contracted against its own
+   * fill, and the page-level text tokens would be unreadable there.
+   */
+  .fc-u-text-default { color: var(--fc-content-fg, var(--fc-color-text-default)); }
+  .fc-u-text-muted { color: var(--fc-content-muted, var(--fc-color-text-muted)); }
   .fc-u-text-accent { color: var(--fc-color-accent-text); }
   .fc-u-text-danger { color: var(--fc-color-danger-text); }
 

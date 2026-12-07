@@ -148,3 +148,14 @@ describe("type roles", () => {
     }
   });
 });
+
+describe("text utilities", () => {
+  // Cards and alerts set --fc-content-fg/-muted to colours contracted against
+  // their own fill. A utility reading the page tokens directly renders muted
+  // text that is unreadable on a feature card, and nothing fails on a plain page.
+  it("follow the surface's content context", () => {
+    const utilities = read("utilities.css");
+    assert.match(utilities, /\.fc-u-text-default\s*\{\s*color:\s*var\(--fc-content-fg,\s*var\(--fc-color-text-default\)\)/);
+    assert.match(utilities, /\.fc-u-text-muted\s*\{\s*color:\s*var\(--fc-content-muted,\s*var\(--fc-color-text-muted\)\)/);
+  });
+});

@@ -96,6 +96,12 @@
     padding: var(--fc-space-3);
     background-color: var(--fc-color-bg-inverse);
     color: var(--fc-color-text-inverse);
+    /* Controls in the caption (a ghost or subtle button) read the content
+       context, which would otherwise be the page's and match the scrim. */
+    --fc-content-fg: var(--fc-color-text-inverse);
+    --fc-content-muted: var(--fc-color-text-inverse-muted);
+    --fc-content-danger: var(--fc-color-text-inverse);
+    --fc-content-link: var(--fc-color-text-inverse);
     font-size: var(--fc-font-size-sm);
     font-weight: var(--fc-font-weight-medium);
   }
@@ -145,6 +151,10 @@
     }
 
     .fc-carousel__caption {
+      --fc-content-fg: CanvasText;
+      --fc-content-muted: CanvasText;
+      --fc-content-danger: CanvasText;
+      --fc-content-link: CanvasText;
       background-color: Canvas;
       color: CanvasText;
     }

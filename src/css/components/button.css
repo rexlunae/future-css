@@ -186,11 +186,12 @@
       border-color: color-mix(in oklab, var(--fc-color-border-interactive), var(--fc-color-text-default) 40%);
     }
 
+    /* Secondary keeps an opaque fill when hovered: its label is the page's
+       default colour, which a translucent tint would leave sitting on whatever
+       is behind it, such as a carousel caption's inverse scrim. */
     .fc-btn--secondary:hover,
-    .fc-btn--cancel:hover,
-    .fc-btn--ghost:hover,
-    .fc-btn--tertiary:hover {
-      background-color: color-mix(in oklab, currentColor calc(var(--fc-opacity-hover-overlay) * 100%), transparent);
+    .fc-btn--cancel:hover {
+      background-color: color-mix(in oklab, currentColor calc(var(--fc-opacity-hover-overlay) * 100%), var(--fc-color-bg-surface));
     }
 
     .fc-btn--subtle:hover {
@@ -217,10 +218,8 @@
   }
 
   .fc-btn--secondary:active,
-  .fc-btn--cancel:active,
-  .fc-btn--ghost:active,
-  .fc-btn--tertiary:active {
-    background-color: color-mix(in oklab, currentColor calc(var(--fc-opacity-pressed-overlay) * 100%), transparent);
+  .fc-btn--cancel:active {
+    background-color: color-mix(in oklab, currentColor calc(var(--fc-opacity-pressed-overlay) * 100%), var(--fc-color-bg-surface));
   }
 
   .fc-btn--subtle:active {

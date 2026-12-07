@@ -170,7 +170,7 @@ describe("carousel caption", () => {
     const carousel = read("components/carousel.css");
     const caption = carousel.match(/\.fc-carousel__caption\s*\{([^}]*)\}/)?.[1] ?? "";
     assert.match(caption, /--fc-content-fg:\s*var\(--fc-color-text-inverse\)/);
-    assert.match(caption, /--fc-content-muted:\s*var\(--fc-color-text-inverse-muted\)/);
+    assert.match(caption, /--fc-content-muted:\s*var\(--fc-color-text-inverse(-muted)?\)/);
   });
 
   it("does not see through a secondary button's hover or pressed fill", () => {

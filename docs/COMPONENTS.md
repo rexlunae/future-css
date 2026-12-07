@@ -1575,7 +1575,10 @@ Selection and tool settings belong to the application and can be read in
 ## Typography and mixed-direction values
 
 Use `.fc-type-body-small`, `.fc-type-title`, `.fc-type-code`, `.fc-type-label`, or a named
-heading role when typography must be independent of an element's semantic role. Change
+heading role when typography must be independent of an element's semantic role.
+`.fc-u-overline` is a small, tracked, upper-case kicker above a heading or a group of
+controls; write its text in sentence case, because the case change is presentation and
+screen readers and caseless scripts should get the source. Change
 `--fc-type-<role>` and its `-tracking` token to adopt an application ramp. Keep headings
 as real headings; a type class does not change their accessibility meaning.
 
@@ -1588,6 +1591,24 @@ Wrap externally supplied mixed-direction values in `<bdi>` (preferred) or `.fc-u
 
 Isolation prevents a filename, identifier or user name from rearranging surrounding RTL
 text. It does not choose a writing direction for the whole component.
+
+Identifiers, hashes and secrets have their own utilities. `.fc-u-break-anywhere` lets a
+value with no break opportunities wrap instead of widening its column, `.fc-u-mono` sets
+it in the monospace family outside a code block, and `.fc-u-select-all` selects the whole
+value on one click for something the user must copy exactly:
+
+```html
+<code class="fc-u-mono fc-u-break-anywhere fc-u-select-all">JBSWY3DPEHPK3PXP</code>
+```
+
+An icon and its label inside a heading or a title use the inline cluster, which keeps the
+pair in the surrounding line:
+
+```html
+<h2><span class="fc-cluster fc-cluster--2 fc-cluster--inline">
+  <svg class="fc-icon fc-icon--sm" aria-hidden="true">…</svg> Health checks
+</span></h2>
+```
 
 ## Segmented button
 

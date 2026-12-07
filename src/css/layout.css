@@ -73,6 +73,12 @@
   .fc-cluster--end { --fc-cluster-justify: flex-end; }
   .fc-cluster--top { --fc-cluster-align: flex-start; }
   .fc-cluster--stretch { --fc-cluster-align: stretch; }
+  /*
+   * Inline cluster: an icon and its label inside a heading, a card title or a
+   * strong run. Inline-flex keeps the pair in the line box of the surrounding
+   * text, where a block cluster would break the line around it.
+   */
+  .fc-cluster--inline { display: inline-flex; }
 
   /*
    * .fc-sidebar -- the classic two-column layout that collapses to one column

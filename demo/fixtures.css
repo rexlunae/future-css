@@ -151,12 +151,6 @@ body {
   block-size: 30rem;
 }
 
-/* A window to stand in for the viewport the frame, a page or a pane fills. */
-.fx-app {
-  --fc-app-block-size: 20rem;
-  block-size: 20rem;
-  border: var(--fc-border-width-thin) solid var(--fc-color-border-subtle);
-}
 
 .fx-term {
   block-size: 14rem;

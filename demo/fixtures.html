@@ -690,34 +690,79 @@
       <figure class="fx__state" data-fx-state="frame: navigation, banner, page">
         <figcaption class="fx__caption">frame: navigation, banner, page</figcaption>
         <div class="fx__body">
-          <div class="fc-app fx-app">
-            <nav class="fc-nav fc-nav--compact" id="fx-app-nav" aria-label="Frame fixture">
-              <div class="fc-nav__header"><span class="fc-nav__title">Workspace</span>
-                <button class="fc-nav__toggle" type="button" aria-label="Sidebar" aria-expanded="false" aria-controls="fx-app-nav"></button></div>
+          <div class="fc-app" style="--fc-app-block-size: 20rem">
+            <nav id="fx-app-nav" aria-label="Frame fixture" class="fc-nav fc-nav--compact">
+              <div class="fc-nav__header">
+                <span class="fc-nav__title">Workspace</span>
+                <button class="fc-nav__toggle" type="button" aria-label="Sidebar" aria-expanded="false" aria-controls="fx-app-nav">
+                </button>
+              </div>
               <ul class="fc-nav__list">
-                <li><a class="fc-nav__link" href="#fx-app" aria-current="page"><svg class="fc-nav__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h14v9H8l-4 3v-3H3z"/></svg><span class="fc-nav__label">Projects</span></a></li>
-                <li><a class="fc-nav__link" href="#fx-app"><svg class="fc-nav__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h14v9H8l-4 3v-3H3z"/></svg><span class="fc-nav__label">Activity</span></a></li>
+                <li>
+                  <a class="fc-nav__link" href="#fx-app" aria-current="page">
+                    <svg class="fc-nav__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path d="M3 4h14v9H8l-4 3v-3H3z"/>
+                    </svg>
+                    <span class="fc-nav__label">Projects</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="fc-nav__link" href="#fx-app">
+                    <svg class="fc-nav__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path d="M3 4h14v9H8l-4 3v-3H3z"/>
+                    </svg>
+                    <span class="fc-nav__label">Activity</span>
+                  </a>
+                </li>
               </ul>
             </nav>
             <div class="fc-app__main">
-              <div class="fc-alert fc-alert--warning" role="status"><div class="fc-alert__content"><p class="fc-alert__body">Offline. Changes are kept here.</p></div></div>
+              <div class="fc-alert fc-alert--warning" role="status">
+                <span class="fc-alert__icon" aria-hidden="true">!</span>
+                <div class="fc-alert__content">
+                  <p class="fc-alert__body">Offline. Changes are kept here.</p>
+                </div>
+              </div>
               <div class="fc-app__view">
-                <section class="fc-page" aria-labelledby="fx-app-title">
+                <section aria-labelledby="fx-app-page-title-2" class="fc-page">
                   <header class="fc-page__header fc-page__header--accent">
-                    <div class="fc-page__nav"><button class="fc-btn fc-btn--ghost fc-btn--sm fc-btn--icon" type="button" aria-label="Back">&#8249;</button><button class="fc-btn fc-btn--ghost fc-btn--sm fc-btn--icon" type="button" aria-label="Forward" disabled>&#8250;</button></div>
+                    <div class="fc-page__nav">
+                      <button aria-label="Back" class="fc-btn fc-btn--ghost fc-btn--sm fc-btn--icon" type="button">
+                        <svg class="fc-icon fc-icon--mirror" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M15 6l-6 6 6 6"/>
+                        </svg>
+                      </button>
+                      <button aria-label="Forward" class="fc-btn fc-btn--ghost fc-btn--sm fc-btn--icon" disabled type="button">
+                        <svg class="fc-icon fc-icon--mirror" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M9 6l6 6-6 6"/>
+                        </svg>
+                      </button>
+                    </div>
                     <div class="fc-page__heading">
-                      <span class="fc-page__mark" aria-hidden="true"><svg class="fc-icon fc-icon--sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h14v9H8l-4 3v-3H3z"/></svg></span>
-                      <h1 class="fc-page__title" id="fx-app-title">Projects</h1>
+                      <span class="fc-page__mark" aria-hidden="true">
+                        <svg class="fc-icon fc-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>
+                        </svg>
+                      </span>
+                      <h1 class="fc-page__title" id="fx-app-page-title-2">Projects</h1>
                       <span class="fc-page__detail">3 open</span>
                     </div>
-                    <div class="fc-page__actions"><button class="fc-btn fc-btn--primary fc-btn--sm" type="button">New</button></div>
+                    <div class="fc-page__actions">
+                      <button class="fc-btn fc-btn--primary fc-btn--sm" type="button">New</button>
+                    </div>
                   </header>
                   <div class="fc-page__body">
                     <div class="fc-page__content">
                       <p class="fc-page__lead">Everything the workspace is building, newest first.</p>
-                      <article class="fc-card"><div class="fc-card__body">The body scrolls under the bar; the frame itself never does.</div></article>
-                      <article class="fc-card"><div class="fc-card__body">A second section, far enough down to need the scroll.</div></article>
-                      <article class="fc-card"><div class="fc-card__body">A third section.</div></article>
+                      <article class="fc-card">
+                        <div class="fc-card__body">The body scrolls under the bar; the frame itself never does.</div>
+                      </article>
+                      <article class="fc-card">
+                        <div class="fc-card__body">A second section, far enough down to need the scroll.</div>
+                      </article>
+                      <article class="fc-card">
+                        <div class="fc-card__body">A third section.</div>
+                      </article>
                     </div>
                   </div>
                 </section>
@@ -726,58 +771,109 @@
           </div>
         </div>
       </figure>
-      <figure class="fx__state" data-fx-state="page: plain header, elided title">
-        <figcaption class="fx__caption">page: plain header, elided title</figcaption>
+      <figure class="fx__state" data-fx-state="page: plain header, elided title, filling body, end pane">
+        <figcaption class="fx__caption">page: plain header, elided title, filling body, end pane</figcaption>
         <div class="fx__body">
-          <div class="fx-app">
-            <section class="fc-page" aria-labelledby="fx-app-long">
-              <header class="fc-page__header">
-                <div class="fc-page__heading">
-                  <span class="fc-page__mark" aria-hidden="true"><svg class="fc-icon fc-icon--sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h14v9H8l-4 3v-3H3z"/></svg></span>
-                  <h1 class="fc-page__title" id="fx-app-long" data-fc-truncated="true" title="A conversation whose first message was long enough to outgrow any title bar">A conversation whose first message was long enough to outgrow any title bar</h1>
-                </div>
-                <div class="fc-page__actions"><button class="fc-btn fc-btn--ghost fc-btn--sm" type="button">Details</button></div>
-              </header>
-              <div class="fc-page__body fc-page__body--fill">
-                <div class="fc-split fc-split--fill">
-                  <div class="fc-split__pane fc-split__pane--primary fx-split__pane" id="fx-app-doc" style="--fc-split-size: 60%">A filling body hands its whole area to one layout.</div>
-                  <div class="fc-splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="fx-app-doc" aria-label="Document" aria-valuenow="60" aria-valuemin="30" aria-valuemax="80"></div>
-                  <div class="fc-split__pane">
-                    <aside class="fc-pane fc-pane--end" aria-labelledby="fx-app-details">
-                      <header class="fc-pane__header"><h2 class="fc-pane__title" id="fx-app-details">Details</h2>
-                        <div class="fc-pane__actions"><button class="fc-btn fc-btn--ghost fc-btn--sm fc-btn--icon" type="button" aria-label="Close details">&#215;</button></div></header>
-                      <div class="fc-pane__body">An end pane.</div>
-                    </aside>
+          <div class="fc-app" style="--fc-app-block-size: 20rem">
+            <div class="fc-app__main">
+              <section aria-labelledby="fx-app-page-title" class="fc-page">
+                <header class="fc-page__header">
+                  <div class="fc-page__heading">
+                    <span class="fc-page__mark" aria-hidden="true">
+                      <svg class="fc-icon fc-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5"/>
+                      </svg>
+                    </span>
+                    <h1 class="fc-page__title" id="fx-app-page-title" data-fc-truncated="true" title="A conversation whose first message was long enough to outgrow any title bar">A conversation whose first message was long enough to outgrow any title bar</h1>
+                  </div>
+                  <div class="fc-page__actions">
+                    <button class="fc-btn fc-btn--ghost fc-btn--sm" type="button">Details</button>
+                  </div>
+                </header>
+                <div class="fc-page__body fc-page__body--fill">
+                  <div class="fc-split fc-split--fill">
+                    <div class="fc-split__pane fc-split__pane--primary" id="fx-app-split-pane" style="--fc-split-size: 60%">A filling body hands its whole area to one layout.</div>
+                    <div class="fc-splitter" id="fx-app-splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="fx-app-split-pane" aria-label="Document" aria-valuenow="60" aria-valuemin="30" aria-valuemax="80">
+                    </div>
+                    <div class="fc-split__pane">
+                      <aside aria-labelledby="fx-app-pane-title-3" class="fc-pane fc-pane--end">
+                        <header class="fc-pane__header">
+                          <h2 class="fc-pane__title" id="fx-app-pane-title-3">Details</h2>
+                          <div class="fc-pane__actions">
+                            <button aria-label="Close details" class="fc-btn fc-btn--ghost fc-btn--sm fc-btn--icon" type="button">
+                              <svg class="fc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M6 6l12 12M18 6L6 18"/>
+                              </svg>
+                            </button>
+                          </div>
+                        </header>
+                        <div class="fc-pane__body">An end pane.</div>
+                      </aside>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </section>
+              </section>
+            </div>
           </div>
         </div>
       </figure>
-      <figure class="fx__state" data-fx-state="columns: fixed pane, main column">
-        <figcaption class="fx__caption">columns: fixed pane, main column</figcaption>
+      <figure class="fx__state" data-fx-state="columns: fixed pane, plain pane">
+        <figcaption class="fx__caption">columns: fixed pane, plain pane</figcaption>
         <div class="fx__body">
-          <div class="fc-app__columns fx-app">
-            <aside class="fc-pane fc-pane--fixed" aria-labelledby="fx-app-list">
-              <header class="fc-pane__header"><h2 class="fc-pane__title" id="fx-app-list">Conversations</h2>
-                <div class="fc-pane__actions"><button class="fc-btn fc-btn--ghost fc-btn--sm fc-btn--icon" type="button" aria-label="New conversation">+</button></div></header>
-              <div class="fc-pane__tools"><input class="fc-input fc-input--sm" type="search" aria-label="Search conversations" placeholder="Search"></div>
-              <div class="fc-pane__body">
-                <ul class="fc-list">
-                  <li class="fc-list__item"><span class="fc-list__content"><a class="fc-list__action fc-list__headline" href="#fx-app" aria-current="page">Release notes</a></span></li>
-                  <li class="fc-list__item"><span class="fc-list__content"><a class="fc-list__action fc-list__headline" href="#fx-app">Flaky test</a></span></li>
-                  <li class="fc-list__item"><span class="fc-list__content"><a class="fc-list__action fc-list__headline" href="#fx-app">Migration plan</a></span></li>
-                  <li class="fc-list__item"><span class="fc-list__content"><a class="fc-list__action fc-list__headline" href="#fx-app">Onboarding</a></span></li>
-                  <li class="fc-list__item"><span class="fc-list__content"><a class="fc-list__action fc-list__headline" href="#fx-app">Budget review</a></span></li>
-                </ul>
+          <div class="fc-app" style="--fc-app-block-size: 20rem">
+            <div class="fc-app__columns">
+              <aside aria-labelledby="fx-app-pane-title" class="fc-pane fc-pane--fixed">
+                <header class="fc-pane__header">
+                  <h2 class="fc-pane__title" id="fx-app-pane-title">Conversations</h2>
+                  <div class="fc-pane__actions">
+                    <button aria-label="New conversation" class="fc-btn fc-btn--ghost fc-btn--sm fc-btn--icon" type="button">
+                      <svg class="fc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14"/>
+                      </svg>
+                    </button>
+                  </div>
+                </header>
+                <div class="fc-pane__tools">
+                  <input type="search" aria-label="Search conversations" class="fc-input fc-input--sm" placeholder="Search"/>
+                </div>
+                <div class="fc-pane__body">
+                  <ul class="fc-list">
+                    <li class="fc-list__item">
+                      <span class="fc-list__content">
+                        <a class="fc-list__action fc-list__headline" href="#fx-app" aria-current="page">Release notes</a>
+                      </span>
+                    </li>
+                    <li class="fc-list__item">
+                      <span class="fc-list__content">
+                        <a class="fc-list__action fc-list__headline" href="#fx-app">Flaky test</a>
+                      </span>
+                    </li>
+                    <li class="fc-list__item">
+                      <span class="fc-list__content">
+                        <a class="fc-list__action fc-list__headline" href="#fx-app">Migration plan</a>
+                      </span>
+                    </li>
+                    <li class="fc-list__item">
+                      <span class="fc-list__content">
+                        <a class="fc-list__action fc-list__headline" href="#fx-app">Onboarding</a>
+                      </span>
+                    </li>
+                    <li class="fc-list__item">
+                      <span class="fc-list__content">
+                        <a class="fc-list__action fc-list__headline" href="#fx-app">Budget review</a>
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+              </aside>
+              <div class="fc-app__main">
+                <section aria-labelledby="fx-app-pane-title-2" class="fc-pane fc-pane--plain">
+                  <header class="fc-pane__header fc-pane__header--compact">
+                    <h2 class="fc-pane__title" id="fx-app-pane-title-2">Release notes</h2>
+                  </header>
+                  <div class="fc-pane__body">A plain pane is a column of the content itself, under a compact label.</div>
+                </section>
               </div>
-            </aside>
-            <div class="fc-app__main">
-              <section class="fc-pane fc-pane--plain" aria-labelledby="fx-app-column">
-                <header class="fc-pane__header fc-pane__header--compact"><h2 class="fc-pane__title" id="fx-app-column">Release notes</h2></header>
-                <div class="fc-pane__body">A plain pane is a column of the content itself, under a compact label.</div>
-              </section>
             </div>
           </div>
         </div>

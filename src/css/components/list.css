@@ -18,7 +18,11 @@
  *     </li>
  *   </ul>
  *
- * `fc-list--dense` makes every row one short line of small text.
+ * `fc-list--dense` makes every row one short line of small text: a headline
+ * longer than the row ends in an ellipsis. Declare that with
+ * `data-fc-truncated="true"` on the headline and give the full text in its
+ * `title`; on a linked or button row that is the action itself, which the
+ * pointer is over wherever it is in the row.
  *
  * Three kinds of row, from the same parts:
  *   - Static: no action. Text only.
@@ -62,6 +66,12 @@
     --fc-list-gap: var(--fc-space-2);
     --fc-list-lead: var(--fc-space-5);
     --fc-list-text: var(--fc-font-size-sm);
+    --fc-list-wrap: nowrap;
+    /*
+     * Rows clip too: text after the headline that is only for assistive
+     * technology sits, positioned, at the end of the uncut line.
+     */
+    --fc-list-clip: clip;
     /*
      * A headline cut to one line must not widen the list to its whole
      * length, so the text takes the width the row gives it. A dense list
@@ -69,6 +79,9 @@
      */
     --fc-list-contain: inline-size;
     padding-block: var(--fc-space-1);
+    /* An action resets its font to what it inherits, so this is its size. */
+    font-size: var(--fc-font-size-sm);
+    line-height: var(--fc-line-height-snug);
   }
 
   .fc-list__item {
@@ -77,6 +90,7 @@
     align-items: center;
     gap: var(--fc-list-gap, var(--fc-space-4));
     min-block-size: var(--fc-list-row, 3.5rem);
+    overflow: var(--fc-list-clip, visible);
     padding: var(--fc-list-pad, var(--fc-space-2) var(--fc-space-4));
     color: var(--fc-content-fg, var(--fc-color-text-default));
     border-radius: var(--fc-radius-md);
@@ -117,10 +131,13 @@
   }
 
   .fc-list__headline {
+    overflow: var(--fc-list-clip, visible);
     color: inherit;
     font-size: var(--fc-list-text, var(--fc-font-size-md));
     line-height: var(--fc-line-height-snug);
     text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: var(--fc-list-wrap, normal);
   }
 
   /*

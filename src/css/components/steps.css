@@ -46,6 +46,8 @@
     container: fc-steps / inline-size;
     counter-reset: fc-step;
     display: flex;
+    /* A row that cannot fit every step at its narrowest (large text, a tight card) wraps. */
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: var(--fc-space-2);
     min-inline-size: 0;
@@ -76,7 +78,7 @@
     counter-increment: fc-step;
     position: relative;
     display: flex;
-    flex: var(--fc-steps-step-flex, 1 1 auto);
+    flex: var(--fc-steps-step-flex, 1 1 var(--fc-steps-step-basis, auto));
     /* Markers, lines and first lines of words share one row however the words wrap. */
     align-items: flex-start;
     gap: var(--fc-space-2);
@@ -240,10 +242,18 @@
    */
   @container fc-steps (inline-size < 32rem) {
     /* Lines may vanish before words do; the gaps still keep markers apart. */
+    /* Steps start from nothing, so a row wraps only when their narrowest cannot fit. */
     .fc-steps__step {
+      --fc-steps-step-basis: 0%;
       --fc-steps-line-basis: var(--fc-space-2);
       --fc-steps-line-min: 0;
       --fc-steps-marker-size: var(--fc-space-6);
+    }
+
+    /* The step that keeps its words keeps room for a short line of them: the row wraps first. */
+    .fc-steps:has(> [aria-current="step"]) > .fc-steps__step[aria-current="step"],
+    .fc-steps:not(:has(> [aria-current="step"])) > .fc-steps__step[data-fc-state="error"] {
+      min-inline-size: min(100%, calc(var(--fc-steps-marker-size, 1.75rem) + var(--fc-space-2) + var(--fc-steps-words-min, 5rem)));
     }
 
     .fc-steps:has(> [aria-current="step"]) > .fc-steps__step:not([aria-current="step"]),

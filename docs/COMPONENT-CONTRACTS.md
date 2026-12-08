@@ -982,7 +982,7 @@ A named ordered list with `role="list"`, which Safari otherwise drops from a lis
 
 ### Internationalization
 
-Logical spacing follows `dir`, and the lines between steps run with the row. Labels wrap rather than truncate. Verify this fixture at 320px in both directions before adapting its markup.
+Logical spacing follows `dir`, and the lines between steps run with the row. Labels wrap rather than truncate, and a row that cannot fit its markers and the kept words (large text, a tight card) wraps onto another line rather than overflow. Verify this fixture at 320px in both directions, with 16px and 24px text, before adapting its markup.
 
 ### No-JS fallback
 

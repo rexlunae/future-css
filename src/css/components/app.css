@@ -330,11 +330,11 @@
    * and words break, so reading it never needs sideways scrolling.
    */
   .fc-pane__body {
-    flex: 1 1 0;
+    flex: var(--fc-pane-body-flex, 1 1 0);
     min-block-size: 0;
     padding-block: var(--fc-space-3);
     padding-inline: min(var(--fc-space-3), 8%);
-    overflow: auto;
+    overflow: var(--fc-pane-body-overflow, auto);
     overflow-wrap: anywhere;
     scrollbar-width: thin;
   }
@@ -355,10 +355,20 @@
       flex-direction: column;
     }
 
+    /*
+     * Across the top the pane is as tall as what it holds, up to its share,
+     * and scrolls as a whole: a body scrolling under a header and tools that
+     * stay could be left no room at all in a short window.
+     */
     .fc-pane--fixed {
+      --fc-pane-body-flex: none;
+      --fc-pane-body-overflow: visible;
+
       inline-size: 100%;
       block-size: auto;
       max-block-size: 40%;
+      overflow: auto;
+      scrollbar-width: thin;
       border-inline-end: 0;
       border-block-end: var(--fc-border-width-thin) solid var(--fc-color-border-subtle);
     }

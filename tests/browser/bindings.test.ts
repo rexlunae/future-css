@@ -3449,6 +3449,46 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
     } finally { await send('Emulation.clearDeviceMetricsOverride'); }
   });
 
+  it("scrolls a fixed pane across the top as a whole, so its list shows and a short window reaches the end of it", async () => {
+    try {
+      await send('Emulation.setDeviceMetricsOverride', {width:320,height:600,deviceScaleFactor:1,mobile:false});
+      await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+      await new Promise(r => setTimeout(r, 800));
+      for (const height of ['20rem', '180px']) {
+        const before = await evaluate(`
+          const pane=document.querySelector('#fx-app .fc-pane--fixed');
+          const frame=pane.closest('.fc-app');
+          frame.style.setProperty('--fc-app-block-size',${JSON.stringify(height)});
+          frame.scrollIntoView({block:'start'});
+          await new Promise(r=>setTimeout(r,300));
+          pane.scrollTop=0;
+          const box=e=>{const b=e.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,height:b.height};};
+          const links=[...pane.querySelectorAll('.fc-pane__body a')];
+          const main=pane.parentElement.querySelector('.fc-app__main');
+          return {pane:box(pane),frame:box(frame),main:box(main),first:box(links[0]),last:box(links.at(-1)),body:box(pane.querySelector('.fc-pane__body')),
+            client:pane.clientHeight,scroll:pane.scrollHeight,links:links.length};
+        `);
+        assert.ok(before.links >= 3, `${height}: the pane has a list to reach`);
+        assert.ok(before.pane.height <= before.frame.height * 0.4 + 1, `${height}: the pane keeps to its share, ${before.pane.height} of ${before.frame.height}`);
+        assert.ok(before.main.height >= before.frame.height * 0.5, `${height}: the main column stays, ${before.main.height} of ${before.frame.height}`);
+        assert.ok(before.body.height >= before.last.bottom - before.first.top, `${height}: the body is as tall as its list, not a strip: ${before.body.height}`);
+        if (height === '20rem') assert.ok(before.first.top < before.pane.bottom - 4, `${height}: the first entry shows before any scrolling`);
+        // A wheel over the pane's header moves the whole pane.
+        await send('Input.dispatchMouseEvent', {type:'mouseWheel', x: Math.round((before.pane.left + before.pane.right) / 2), y: Math.round(before.pane.top + 10), deltaX: 0, deltaY: 600});
+        await new Promise(r => setTimeout(r, 400));
+        const after = await evaluate(`
+          const pane=document.querySelector('#fx-app .fc-pane--fixed');
+          const last=[...pane.querySelectorAll('.fc-pane__body a')].at(-1).getBoundingClientRect(), own=pane.getBoundingClientRect();
+          const result={scrolled:pane.scrollTop,reached:last.top>=own.top-1&&last.bottom<=own.bottom+1};
+          pane.scrollTop=0; pane.closest('.fc-app').style.setProperty('--fc-app-block-size','20rem');
+          return result;
+        `);
+        assert.ok(after.scrolled > 0, `${height}: a wheel over the pane scrolls it`);
+        assert.equal(after.reached, true, `${height}: scrolling reaches the last entry`);
+      }
+    } finally { await send('Emulation.clearDeviceMetricsOverride'); }
+  });
+
   it("keeps a page title beside its detail, and readable when the column is too narrow for both", async () => {
     await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
     await new Promise(r => setTimeout(r, 800));

@@ -19,10 +19,11 @@
  *   </ul>
  *
  * `fc-list--dense` makes every row one short line of small text: a headline
- * longer than the row ends in an ellipsis. Declare that with
- * `data-fc-truncated="true"` on the headline and give the full text in its
- * `title`; on a linked or button row that is the action itself, which the
- * pointer is over wherever it is in the row.
+ * longer than the row ends in an ellipsis. Any headline can be cut (a narrow
+ * pane, enlarged text), so declare it on every dense headline:
+ * `data-fc-truncated="true"` and the full text in its `title`. On a linked or
+ * button row that is the action itself, which the pointer is over wherever it
+ * is in the row; with keyboard focus the row shows its headline whole.
  *
  * Three kinds of row, from the same parts:
  *   - Static: no action. Text only.
@@ -193,6 +194,12 @@
    */
   .fc-list__action:focus-visible {
     outline-color: transparent;
+  }
+
+  /* A keyboard has no hover title, so a focused row shows a cut headline whole. */
+  .fc-list__headline:focus-visible {
+    overflow: visible;
+    white-space: normal;
   }
 
   .fc-list__action:focus-visible::after {

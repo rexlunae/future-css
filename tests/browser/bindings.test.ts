@@ -3392,6 +3392,40 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
     } finally {await send('Emulation.clearDeviceMetricsOverride');}
   });
 
+  it("shows a cut dense headline whole when the keyboard focuses its row", async () => {
+    try {
+      await send('Emulation.setDeviceMetricsOverride', {width:320,height:900,deviceScaleFactor:1,mobile:false});
+      await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+      await new Promise(r => setTimeout(r, 800));
+      const measure = `
+        const link=document.querySelectorAll('.fc-list--dense .fc-list__action')[1];
+        const row=link.closest('.fc-list__item');
+        return {focused:document.activeElement===link, cut:link.scrollWidth>link.clientWidth+1,
+          contained:link.getBoundingClientRect().bottom<=row.getBoundingClientRect().bottom+.5,
+          height:row.getBoundingClientRect().height, title:link.title, declared:link.dataset.fcTruncated,
+          undeclared:[...document.querySelectorAll('.fc-list--dense .fc-list__headline')].filter(h=>!h.title||h.dataset.fcTruncated!=='true').length,
+          overflow:document.documentElement.scrollWidth>innerWidth};
+      `;
+      // The first row takes focus, then a real Tab moves it to the cut one.
+      await evaluate(`document.querySelector('.fc-list--dense .fc-list__action').focus(); return true;`);
+      const before = await evaluate(measure);
+      assert.equal(before.cut, true, 'the long headline is cut at 320px');
+      assert.equal(before.title.startsWith('A conversation whose title'), true);
+      assert.equal(before.declared, 'true');
+      assert.equal(before.undeclared, 0, 'every dense headline declares its cut and full text');
+      for (const type of ['keyDown', 'keyUp']) {
+        await send('Input.dispatchKeyEvent', {type, key:'Tab', code:'Tab', windowsVirtualKeyCode:9});
+      }
+      await new Promise(r => setTimeout(r, 100));
+      const after = await evaluate(measure);
+      assert.equal(after.focused, true, 'Tab reached the cut row');
+      assert.equal(after.cut, false, 'the focused row shows its headline whole');
+      assert.equal(after.contained, true, 'the row grows to hold it');
+      assert.ok(after.height > before.height, `row ${before.height}px -> ${after.height}px`);
+      assert.equal(after.overflow, false);
+    } finally {await send('Emulation.clearDeviceMetricsOverride');}
+  });
+
   it("keeps the application frame usable at 320px in both directions", async () => {
     try {
       await send('Emulation.setDeviceMetricsOverride', {width:320,height:900,deviceScaleFactor:1,mobile:false});

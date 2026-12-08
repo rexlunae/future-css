@@ -1886,9 +1886,11 @@ listbox (`fc-select`) or a menu.
 `.fc-list--dense` makes every row one short line of small text, for a list beside other
 content that should show many entries at once, such as the conversations of a chat app.
 Rows stay at least `--fc-space-8` tall. A headline longer than its row ends in an
-ellipsis; declare that with `data-fc-truncated="true"` and the full text in `title` on the
+ellipsis, and any headline can be cut (a narrow pane, enlarged text), so every dense
+headline declares it: `data-fc-truncated="true"` and the full text in `title` on the
 headline, which on a linked or button row is the action, so the pointer finds the title
-anywhere on the row. Its text takes the width the row gives it rather than widening the
+anywhere on the row. With keyboard focus, which shows no title, the row grows to show its
+headline whole. Its text takes the width the row gives it rather than widening the
 list, so a dense list needs a container with a width of its own, such as a pane. A
 leading icon that
 stands for a state is decorative, so say the state in words too: visually hidden text

@@ -3535,7 +3535,7 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
     } finally { await send('Emulation.clearDeviceMetricsOverride'); }
   });
 
-  it("keeps every step's marker and the current step's words at 320px in both directions", async () => {
+  it("keeps every step's marker apart and the current and failed steps' words at 320px in both directions", async () => {
     try {
       for (const width of [1280, 320]) {
         await send('Emulation.setDeviceMetricsOverride', {width,height:900,deviceScaleFactor:1,mobile:false});
@@ -3550,7 +3550,8 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
               const l=box(list);
               const steps=[...list.querySelectorAll('.fc-steps__step')].map(step=>{
                 const marker=box(step.querySelector('.fc-steps__marker')), text=box(step.querySelector('.fc-steps__text'));
-                return {current:step.getAttribute('aria-current')==='step',
+                const anyCurrent=list.querySelector(':scope > [aria-current="step"]')!==null;
+                return {current:anyCurrent?step.getAttribute('aria-current')==='step':step.dataset.fcState==='error',
                   marker:{left:marker.left,right:marker.right,width:marker.width,inside:marker.left>=l.left-.5&&marker.right<=l.right+.5},
                   text:text.width,
                   shown:getComputedStyle(step.querySelector('.fc-steps__label')).display!=='none',
@@ -3558,11 +3559,12 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
                   line:step.nextElementSibling?getComputedStyle(step,'::after').backgroundColor:null,
                   state:step.dataset.fcState??'upcoming'};
               });
-              return {name:list.getAttribute('aria-label'),vertical:list.classList.contains('fc-steps--vertical'),narrow:l.width<32*16,
+              return {name:list.getAttribute('aria-label'),role:list.getAttribute('role'),vertical:list.classList.contains('fc-steps--vertical'),narrow:l.width<32*16,
                 overflow:list.scrollWidth-list.clientWidth,page:document.documentElement.scrollWidth-document.documentElement.clientWidth,steps};
             });
           `);
-          assert.ok(lists.length >= 5, `${width}/${dir}: the steps fixture has its lists`);
+          assert.ok(lists.length >= 8, `${width}/${dir}: the steps fixture has its lists`);
+          assert.ok(lists.every(list => list.role === 'list'), `${width}/${dir}: every steps list keeps its list role`);
           for (const list of lists) {
             const where = `${width}/${dir}/${list.name}`;
             assert.ok(list.overflow <= 0, `${where}: the row needs no sideways scrolling (${list.overflow}px)`);
@@ -3572,9 +3574,13 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
               assert.ok(step.shown, `${where}: every label stays in the accessibility tree`);
               const words = list.vertical || !list.narrow || step.current;
               if (words) assert.ok(step.text >= 24, `${where}: a step keeps its words on screen (${step.text}px)`);
-              else assert.ok(step.text <= 1, `${where}: a narrow row hides a step's words but keeps its marker (${step.text}px)`);
+              else assert.ok(step.text <= 1, `${where}: a narrow row hides the words of a step that is neither current nor failed, keeping its marker (${step.text}px)`);
             }
             if (!list.vertical) {
+              const markers = list.steps.map(step => step.marker).sort((a, b) => a.left - b.left);
+              for (let i = 1; i < markers.length; i++) {
+                assert.ok(markers[i].left >= markers[i - 1].right + 4, `${where}: markers stay apart (${markers[i - 1].right} to ${markers[i].left})`);
+              }
               const [first, second] = list.steps.map(step => step.marker);
               assert.ok(dir === 'ltr' ? first.right <= second.left : first.left >= second.right, `${where}: the steps run with the text direction`);
             }

@@ -1041,8 +1041,8 @@ is an anchor with no `href` and `aria-disabled`. Arrows are generated and mirror
 
 ## Steps (implemented)
 
-`steps.css`: where someone is in a task that has an order. An ordered list, because the
-order is the information; each marker shows the list's own counter, so inserting a step
+`steps.css`: where someone is in a task that has an order. An ordered list (with
+`role="list"`, which Safari drops otherwise), because the order is the information; each marker shows the list's own counter, so inserting a step
 renumbers the rest. A step is upcoming until it says otherwise: `aria-current="step"`
 on the current one, `data-fc-state="complete"` on finished ones (a check mark, and the
 line it leaves turns green) and `data-fc-state="error"` on one that needs attention.
@@ -1052,8 +1052,10 @@ carries visually hidden "Completed: " or "Needs attention: " text. A step's body
 `.fc-steps__hint` under the label says what was chosen or what the step asks for.
 
 `.fc-steps--vertical` stacks the steps with a rail between markers, for a column beside
-the task. A horizontal row narrower than 32rem keeps every marker but only the current
-step's words on screen; the others keep theirs as accessible names. Every part reads a
+the task. A horizontal row narrower than 32rem keeps every marker but only the current step's
+words on screen (in a row with no current step, those of a step that needs attention); the others keep theirs as
+accessible names. A step is never narrower than its marker and shortest line, so the
+words wrap and the markers stay apart. Every part reads a
 custom property its step sets (`--fc-steps-marker-bg`, `--fc-steps-line`,
 `--fc-steps-label-fg`, …), so a consumer restyles a state by setting the same properties.
 

@@ -978,7 +978,7 @@ A step is upcoming until it says otherwise: `aria-current="step"` marks the step
 
 ### Accessibility
 
-A named ordered list. The marker is decorative (`aria-hidden`), so a finished or failed step says so in visually hidden text inside its label ("Completed: ", "Needs attention: "). A step that can be returned to is a link or a button; one that cannot is a span. A narrow row keeps only the current step's words on screen and the others' words as their accessible names.
+A named ordered list with `role="list"`, which Safari otherwise drops from a list whose markers are removed. The marker is decorative (`aria-hidden`), so a finished or failed step says so in visually hidden text inside its label ("Completed: ", "Needs attention: "). A step that can be returned to is a link or a button; one that cannot is a span. A narrow row keeps the current step's words on screen (in a row with no current step, those of a step that needs attention) and the others' words as their accessible names.
 
 ### Internationalization
 

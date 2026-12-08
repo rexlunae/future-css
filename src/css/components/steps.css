@@ -1,7 +1,7 @@
 /*!
  * future-css -- steps
  *
- *   <ol class="fc-steps" aria-label="Connect a provider">
+ *   <ol class="fc-steps" role="list" aria-label="Connect a provider">
  *     <li class="fc-steps__step" data-fc-state="complete">
  *       <a class="fc-steps__body" href="?step=1">
  *         <span class="fc-steps__marker" aria-hidden="true"></span>
@@ -23,7 +23,8 @@
  * Where someone is in a task that has an order: what is done, the step they
  * are on, and what is left. An ordered list, because the order is the
  * information; the number in each marker is the list's own counter, so
- * inserting a step renumbers the rest.
+ * inserting a step renumbers the rest. `role="list"` keeps the list a list in
+ * Safari, which drops the role of a list whose markers are removed.
  *
  * A step is upcoming until it says otherwise: `aria-current="step"` on the one
  * being worked on, `data-fc-state="complete"` on those finished and
@@ -79,13 +80,14 @@
     /* Markers, lines and first lines of words share one row however the words wrap. */
     align-items: flex-start;
     gap: var(--fc-space-2);
-    min-inline-size: 0;
+    /* Never narrower than its marker and the shortest line: words wrap, markers stay apart. */
+    min-inline-size: min-content;
     padding-block-end: var(--fc-steps-step-pad, 0);
   }
 
-  /* The last step leads nowhere: it takes the room of its words only. */
+  /* The last step leads nowhere: it takes the room of its words, and wraps them when short of room. */
   .fc-steps__step:last-child {
-    flex: none;
+    flex: 0 1 auto;
     padding-block-end: 0;
   }
 
@@ -98,7 +100,7 @@
     display: var(--fc-steps-line-display, block);
     /* In a tight row the lines give up their room before any words wrap. */
     flex: 1 100 var(--fc-steps-line-basis, var(--fc-space-4));
-    min-inline-size: var(--fc-space-2);
+    min-inline-size: var(--fc-steps-line-min, var(--fc-space-2));
     block-size: var(--fc-border-width-thick);
     margin-block-start: calc(var(--fc-steps-marker-size, 1.75rem) / 2 - var(--fc-border-width-thick) / 2);
     background-color: var(--fc-steps-line, var(--fc-color-border-default));
@@ -232,14 +234,20 @@
 
   /*
    * A narrow row: every marker stays, and only the current step keeps its
-   * words on screen. The others keep them as their accessible name.
+   * words on screen; in a row with no current step, a step that needs
+   * attention keeps them instead. The others keep their words as their
+   * accessible name.
    */
   @container fc-steps (inline-size < 32rem) {
+    /* Lines may vanish before words do; the gaps still keep markers apart. */
     .fc-steps__step {
       --fc-steps-line-basis: var(--fc-space-2);
+      --fc-steps-line-min: 0;
+      --fc-steps-marker-size: var(--fc-space-6);
     }
 
-    .fc-steps__step:not([aria-current="step"]) {
+    .fc-steps:has(> [aria-current="step"]) > .fc-steps__step:not([aria-current="step"]),
+    .fc-steps:not(:has(> [aria-current="step"])) > .fc-steps__step:not([data-fc-state="error"]) {
       --fc-steps-text-position: var(--fc-steps-narrow-text-position, absolute);
       --fc-steps-text-size: var(--fc-steps-narrow-text-size, var(--fc-space-px));
       --fc-steps-text-clip: var(--fc-steps-narrow-text-clip, inset(50%));

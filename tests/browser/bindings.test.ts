@@ -3489,6 +3489,29 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
     } finally { await send('Emulation.clearDeviceMetricsOverride'); }
   });
 
+  it("keeps the window from scrolling when a scrolled body holds positioned content", async () => {
+    await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+    await new Promise(r => setTimeout(r, 800));
+    const result = await evaluate(`
+      const host=document.createElement('div');
+      host.style.cssText='position:fixed;inset:0;z-index:9999;overflow:auto;background:Canvas';
+      document.body.append(host);
+      host.innerHTML=\`<div class="fc-app" style="--fc-app-block-size: 100%">
+        <div class="fc-app__main"><section class="fc-page" aria-labelledby="t"><header class="fc-page__header">
+          <div class="fc-page__heading"><h1 class="fc-page__title" id="t">Transcript</h1></div></header>
+          <div class="fc-page__body" tabindex="0"><div style="block-size: 300vh">Long</div>
+            <table class="fc-table"><caption class="fc-u-visually-hidden">Runs</caption><tbody><tr><td>1</td></tr></tbody></table>
+          </div></section></div></div>\`;
+      await new Promise(r=>setTimeout(r,200));
+      const body=host.querySelector('.fc-page__body');
+      const result={host:[host.scrollHeight,host.clientHeight],body:[body.scrollHeight,body.clientHeight]};
+      host.remove();
+      return result;
+    `);
+    assert.ok(result.body[0] > result.body[1], "the page body is what scrolls");
+    assert.ok(result.host[0] <= result.host[1], `the frame's own container does not scroll: ${result.host[0]} in ${result.host[1]}`);
+  });
+
   it("keeps a page title beside its detail, and readable when the column is too narrow for both", async () => {
     await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
     await new Promise(r => setTimeout(r, 800));

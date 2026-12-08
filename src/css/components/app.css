@@ -60,6 +60,12 @@
   /* ---- The window ------------------------------------------------------ */
 
   .fc-app {
+    /*
+     * What is positioned inside belongs to the frame: a visually hidden label
+     * far down a scrolled body is clipped with it and cannot make the window
+     * itself scroll.
+     */
+    position: relative;
     display: flex;
     /* Columns inside respond to the room they have, not to the viewport. */
     container: fc-app-region / inline-size;

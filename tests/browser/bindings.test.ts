@@ -3414,6 +3414,30 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
     assert.equal(result.radius, '0px');
   });
 
+  it("declares a dense headline cut by a single pixel, and not one that just fits", async () => {
+    await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+    await new Promise(r => setTimeout(r, 800));
+    await loadBindings();
+    const result = await evaluate(`
+      const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const host=document.createElement('div');
+      host.innerHTML='<ul class="fc-list fc-list--dense"><li class="fc-list__item"><span class="fc-list__content"><a class="fc-list__action fc-list__headline" href="#x" title="Release notes for the spring update">Release notes for the spring update</a></span></li></ul>';
+      document.body.append(host);
+      const headline=host.querySelector('.fc-list__headline');
+      // The text's natural width, measured apart from the binding: an unconstrained copy.
+      const probe=headline.cloneNode(true); probe.style.position='absolute'; probe.style.inlineSize='max-content';
+      headline.parentElement.append(probe); const natural=probe.getBoundingClientRect().width; probe.remove();
+      const stop=LI.bindDenseLists(host);
+      const at=async(width)=>{headline.style.inlineSize=width+'px'; await frame(); return headline.dataset.fcTruncated ?? null;};
+      const out={natural, short1:await at(Math.ceil(natural)-1), shortHalf:await at(natural-0.5), fits:await at(Math.ceil(natural)+1)};
+      stop(); host.remove(); return out;
+    `);
+    assert.ok(result.natural > 50, `measured the text: ${result.natural}px`);
+    assert.equal(result.short1, 'true', 'a pixel too narrow is cut and declared');
+    assert.equal(result.shortHalf, 'true', 'half a pixel too narrow is cut and declared');
+    assert.equal(result.fits, null, 'a box the text fits in declares nothing');
+  });
+
   it("shows a cut dense headline whole when the keyboard focuses its row", async () => {
     // Focus events reach the binding only with focus emulation (see emulateFocus).
     await emulateFocus(true);

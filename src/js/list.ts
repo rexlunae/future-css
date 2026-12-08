@@ -11,9 +11,29 @@
 
 const HEADLINE = ".fc-list--dense .fc-list__headline";
 
+/** The laid-out width of a headline's own text, without the hidden parts. */
+function textWidth(headline: HTMLElement): number {
+  const range = document.createRange();
+  let width = 0;
+  for (const node of headline.childNodes) {
+    if (node.nodeType !== Node.TEXT_NODE) continue;
+    range.selectNodeContents(node);
+    width += range.getBoundingClientRect().width;
+  }
+  return width;
+}
+
 /** Whether a headline's text is cut right now. */
 export function isCut(headline: HTMLElement): boolean {
-  return headline.scrollWidth > headline.clientWidth + 1;
+  if (headline.scrollWidth > headline.clientWidth) return true;
+  // scrollWidth and clientWidth are rounded to whole pixels, so text a fraction
+  // of a pixel too wide ties with its box; compare the fractional widths then.
+  const style = getComputedStyle(headline);
+  const box =
+    headline.getBoundingClientRect().width -
+    parseFloat(style.paddingInlineStart) - parseFloat(style.paddingInlineEnd) -
+    parseFloat(style.borderInlineStartWidth) - parseFloat(style.borderInlineEndWidth);
+  return textWidth(headline) > box + 0.01;
 }
 
 /** Sets or removes one headline's declaration from its measured state. */

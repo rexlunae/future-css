@@ -1580,16 +1580,18 @@ The frame is the containing block of what is positioned inside it (`position:
 relative`), so a visually hidden label far down a scrolled body is clipped with the
 frame and cannot make the window scroll.
 
-In a narrow window the frame gives way in a fixed order. Below 36rem of room, the
-frame's own sidebar (the `fc-nav` directly in `.fc-app`) keeps its rail's place and,
-expanded, lies over the page as a drawer instead of squeezing it, at most 85% of the
-frame. Put a `.fc-app__scrim` (`aria-hidden="true"`) just before the sidebar: it
-covers the page while the drawer is open, and clicking it should collapse the
-sidebar. The `nav` binding does that, and also closes the drawer when a link in it is
-chosen or on Escape, returning focus to the toggle. The scrim is laid out, though
-invisible, throughout a narrow frame and is `display: none` otherwise, which is how a
-script asks whether an expanded sidebar would be a drawer (`FutureCssNav.drawer`).
-Where the sidebar has no toggle, it stays beside the page. Beside a sidebar, the main
+In a narrow window the frame gives way in a fixed order. Below 36rem of room, a
+frame holding a `.fc-app__scrim` (`aria-hidden="true"`, just before its own `fc-nav`)
+keeps the sidebar's rail in place and, expanded, lays the sidebar over the page as a
+drawer instead of squeezing it, at most 85% of the frame; the scrim covers the page
+while the drawer is open. The scrim is the opt-in, so only a script that can close the
+drawer adds it: the `nav` binding adds one to a frame's own collapsible sidebar (and
+removes it on `destroy()`), and closes the drawer on a chosen link, on Escape
+(returning focus to the toggle), when focus moves out of it, so nothing behind the
+scrim is focused, and on a click on the scrim. Without a script there is no scrim and
+the expanded sidebar stays beside the page. The scrim is laid out, though invisible,
+throughout a narrow frame and is `display: none` otherwise, which is how a script asks
+whether an expanded sidebar would be a drawer (`FutureCssNav.drawer`). Where the sidebar has no toggle, it stays beside the page. Beside a sidebar, the main
 column keeps a usable width (`--fc-app-main-min`, 12rem, and never more than 70% of
 the frame). A page header
 that cannot fit its heading (`--fc-page-heading-min`, 12rem) beside the navigation
@@ -1613,7 +1615,6 @@ holds only text needs the same. The frame has no binding of its own and no motio
 
 ```html
 <div class="fc-app">
-  <div class="fc-app__scrim" aria-hidden="true"></div>
   <nav class="fc-nav" aria-label="Main">…</nav>
   <div class="fc-app__main">
     <main class="fc-app__view">

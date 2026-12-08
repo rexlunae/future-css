@@ -1555,6 +1555,10 @@ a pane beside the page rather than in a second bar above it; settings and
 occasional forms go in a dialog. The page header and the pane header share a
 minimum height (`--fc-app-bar-size`), so their bottom edges form one line.
 
+The frame is the containing block of what is positioned inside it (`position:
+relative`), so a visually hidden label far down a scrolled body is clipped with the
+frame and cannot make the window scroll.
+
 In a narrow window the frame gives way in a fixed order. The main column keeps a
 usable width (`--fc-app-main-min`, 12rem, and never more than 70% of the frame), so
 an expanded sidebar takes what is left instead of covering the page. A page header

@@ -46,10 +46,16 @@
     gap: var(--fc-space-4);
     inline-size: var(--fc-nav-size, 16rem);
     max-inline-size: 100%;
-    block-size: 100%;
+    /*
+     * A column beside the content by default. A frame too narrow for that
+     * (`.fc-app__columns`) sets these to lay it across the top instead.
+     */
+    block-size: var(--fc-nav-block-size, 100%);
+    max-block-size: var(--fc-nav-max-block-size, none);
     padding: var(--fc-space-3) var(--fc-space-2);
     background-color: var(--fc-color-bg-subtle);
-    border-inline-end: var(--fc-border-width-thin) solid var(--fc-color-border-subtle);
+    border-inline-end: var(--fc-nav-inline-edge, var(--fc-border-width-thin)) solid var(--fc-color-border-subtle);
+    border-block-end: var(--fc-nav-block-edge, 0) solid var(--fc-color-border-subtle);
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: thin;

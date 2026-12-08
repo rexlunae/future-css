@@ -61,6 +61,8 @@
 
   .fc-app {
     display: flex;
+    /* Columns inside respond to the room they have, not to the viewport. */
+    container: fc-app-region / inline-size;
     min-inline-size: 0;
     /* The slot lets an embedded frame (a demo, a panel) take another height. */
     block-size: var(--fc-app-block-size, 100dvh);
@@ -75,6 +77,7 @@
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
+    container: fc-app-region / inline-size;
     /*
      * In a narrow window an expanded sidebar gives way before the page does:
      * the column keeps a usable width and the navigation takes what is left.
@@ -326,6 +329,31 @@
     overflow: auto;
     overflow-wrap: anywhere;
     scrollbar-width: thin;
+  }
+
+  /*
+   * Too narrow for a second column: the navigation or fixed pane of
+   * `.fc-app__columns` lies across the top, no taller than its share, and the
+   * main column takes the full width under it. The labels stay readable, which
+   * a squeezed column or an icon rail without a toggle would not give.
+   */
+  @container fc-app-region (inline-size < 36rem) {
+    .fc-app__columns {
+      --fc-nav-size: 100%;
+      --fc-nav-block-size: auto;
+      --fc-nav-max-block-size: 40%;
+      --fc-nav-inline-edge: 0;
+      --fc-nav-block-edge: var(--fc-border-width-thin);
+      flex-direction: column;
+    }
+
+    .fc-pane--fixed {
+      inline-size: 100%;
+      block-size: auto;
+      max-block-size: 40%;
+      border-inline-end: 0;
+      border-block-end: var(--fc-border-width-thin) solid var(--fc-color-border-subtle);
+    }
   }
 
   /*

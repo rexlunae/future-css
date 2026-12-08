@@ -1561,7 +1561,11 @@ an expanded sidebar takes what is left instead of covering the page. A page head
 that cannot fit its heading (`--fc-page-heading-min`, 12rem) beside the navigation
 and the actions wraps them onto rows of their own, so the title never shrinks to
 nothing. A pane body narrowed by a splitter reduces its padding and breaks words, so
-it never scrolls sideways.
+it never scrolls sideways. When `.fc-app` or the `.fc-app__main` around
+`.fc-app__columns` is narrower than 36rem, the columns stack: the navigation or
+`.fc-pane--fixed` lies across the top, at most 40% of the height and scrolling inside
+it, and the main column takes the full width below. A second navigation in columns
+should not be collapsible; its labels stay readable in both layouts.
 
 The title is one line and elides. Set `data-fc-truncated="true"` and a `title`
 with the full text whenever the name comes from data. Name the page with

@@ -18,6 +18,8 @@
  *     </li>
  *   </ul>
  *
+ * `fc-list--dense` makes every row one short line of small text.
+ *
  * Three kinds of row, from the same parts:
  *   - Static: no action. Text only.
  *   - Linked or button row: one `.fc-list__action` (an `<a>` or `<button>`).
@@ -49,14 +51,33 @@
     border-block-start: var(--fc-border-width-thin) solid var(--fc-color-border-subtle);
   }
 
+  /*
+   * Dense: one short row per entry, for a list beside other content that
+   * should show many entries at once, such as the conversations of a chat
+   * app. Rows keep the minimum target size.
+   */
+  .fc-list--dense {
+    --fc-list-row: var(--fc-space-8);
+    --fc-list-pad: var(--fc-space-1) var(--fc-space-2);
+    --fc-list-gap: var(--fc-space-2);
+    --fc-list-lead: var(--fc-space-5);
+    --fc-list-text: var(--fc-font-size-sm);
+    /*
+     * A headline cut to one line must not widen the list to its whole
+     * length, so the text takes the width the row gives it. A dense list
+     * therefore needs a container with a width of its own, such as a pane.
+     */
+    --fc-list-contain: inline-size;
+    padding-block: var(--fc-space-1);
+  }
+
   .fc-list__item {
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--fc-space-4);
-    min-block-size: 3.5rem;
-    padding-block: var(--fc-space-2);
-    padding-inline: var(--fc-space-4);
+    gap: var(--fc-list-gap, var(--fc-space-4));
+    min-block-size: var(--fc-list-row, 3.5rem);
+    padding: var(--fc-list-pad, var(--fc-space-2) var(--fc-space-4));
     color: var(--fc-content-fg, var(--fc-color-text-default));
     border-radius: var(--fc-radius-md);
     transition: background-color var(--fc-duration-fast) var(--fc-easing-standard);
@@ -75,11 +96,12 @@
     display: inline-grid;
     place-items: center;
     flex-shrink: 0;
-    min-inline-size: var(--fc-size-target-comfortable);
+    min-inline-size: var(--fc-list-lead, var(--fc-size-target-comfortable));
     color: var(--fc-content-muted, var(--fc-color-text-muted));
   }
 
   .fc-list__content {
+    contain: var(--fc-list-contain, none);
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -96,7 +118,7 @@
 
   .fc-list__headline {
     color: inherit;
-    font-size: var(--fc-font-size-md);
+    font-size: var(--fc-list-text, var(--fc-font-size-md));
     line-height: var(--fc-line-height-snug);
     text-decoration: none;
   }

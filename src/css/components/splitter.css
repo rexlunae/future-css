@@ -56,6 +56,12 @@
     block-size: var(--fc-split-block-size, 20rem);
   }
 
+  /* A split that is the whole of its region, such as an application view. */
+  .fc-split--fill {
+    flex: 1 1 0;
+    block-size: 100%;
+  }
+
   /*
    * Panes scroll their own content. The zero minimums let a pane shrink below
    * its content's width, which is what a flex item refuses to do by default.

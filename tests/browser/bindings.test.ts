@@ -3392,6 +3392,189 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
     } finally {await send('Emulation.clearDeviceMetricsOverride');}
   });
 
+  it("keeps the application frame usable at 320px in both directions", async () => {
+    try {
+      await send('Emulation.setDeviceMetricsOverride', {width:320,height:900,deviceScaleFactor:1,mobile:false});
+      await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+      await new Promise(r => setTimeout(r, 800));
+      for (const dir of ['ltr', 'rtl']) {
+        const result = await evaluate(`
+          document.documentElement.dir=${JSON.stringify(dir)};
+          const settle=()=>new Promise(r=>setTimeout(r,500));
+          const box=e=>e.getBoundingClientRect();
+          const meet=(a,b)=>{const x=box(a),y=box(b);return x.left<y.right-.5&&y.left<x.right-.5&&x.top<y.bottom-.5&&y.top<x.bottom-.5;};
+          const inside=(e,frame)=>{const x=box(e),f=box(frame);return x.left>=f.left-.5&&x.right<=f.right+.5;};
+          const fixture=document.querySelector('#fx-app');
+          const frame=fixture.querySelector('.fc-app');
+          const header=frame.querySelector('.fc-page__header');
+          const title=header.querySelector('.fc-page__title');
+          const detail=header.querySelector('.fc-page__detail');
+          const actions=header.querySelector('.fc-page__actions');
+          const main=frame.querySelector('.fc-app__main');
+          const nav=frame.querySelector('.fc-nav');
+          const toggle=nav.querySelector('.fc-nav__toggle');
+          const measure=()=>({title:box(title).width,detailMeetsActions:meet(detail,actions),titleMeetsActions:meet(title,actions),
+            main:box(main).width,nav:box(nav).width,frame:box(frame).width,
+            contained:[title,detail,actions].every(e=>inside(e,main))});
+          const before=toggle.getAttribute('aria-expanded');
+          toggle.setAttribute('aria-expanded','false'); await settle();
+          const collapsed=measure();
+          toggle.setAttribute('aria-expanded','true'); await settle();
+          const expanded=measure();
+          toggle.setAttribute('aria-expanded',before);
+          const separator=fixture.querySelector('.fc-split [role=separator]');
+          separator.focus();
+          separator.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));
+          await settle();
+          const panes=[...separator.closest('.fc-split').querySelectorAll('.fc-pane__body')].map(b=>({client:b.clientWidth,scroll:b.scrollWidth}));
+          separator.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}));
+          const fixedPane=fixture.querySelector('.fc-pane--fixed'), fixedMain=fixedPane.parentElement.querySelector('.fc-app__main');
+          const fixed={main:box(fixedMain).width,frame:box(fixedPane.closest('.fc-app')).width,under:box(fixedMain).top>=box(fixedPane).bottom-1};
+          return {collapsed,expanded,panes,fixed,value:separator.getAttribute('aria-valuenow')};
+        `);
+        for (const [state, measured] of [['collapsed', result.collapsed], ['expanded', result.expanded]] as const) {
+          assert.ok(measured.title >= 32, `${dir}/${state}: the title keeps a readable width, got ${measured.title}`);
+          assert.equal(measured.detailMeetsActions, false, `${dir}/${state}: the detail runs under the actions`);
+          assert.equal(measured.titleMeetsActions, false, `${dir}/${state}: the title runs under the actions`);
+          assert.equal(measured.contained, true, `${dir}/${state}: the heading and actions stay inside the column`);
+          assert.ok(measured.main >= measured.frame * 0.6, `${dir}/${state}: the page keeps most of the frame, got ${measured.main} of ${measured.frame}`);
+        }
+        assert.ok(result.expanded.nav > result.collapsed.nav, `${dir}: the expanded sidebar is wider than the rail`);
+        assert.ok(result.panes.length > 0, `${dir}: the split has a pane to measure`);
+        for (const pane of result.panes) {
+          assert.ok(pane.scroll <= pane.client, `${dir}: a pane narrowed to ${pane.client}px scrolls sideways (${pane.scroll}px), separator at ${result.value}`);
+        }
+        assert.ok(result.fixed.main >= result.fixed.frame - 1 && result.fixed.under, `${dir}: the fixed pane lies across the top of a narrow frame`);
+      }
+    } finally { await send('Emulation.clearDeviceMetricsOverride'); }
+  });
+
+  it("scrolls a fixed pane across the top as a whole, so its list shows and a short window reaches the end of it", async () => {
+    try {
+      await send('Emulation.setDeviceMetricsOverride', {width:320,height:600,deviceScaleFactor:1,mobile:false});
+      await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+      await new Promise(r => setTimeout(r, 800));
+      for (const height of ['20rem', '180px']) {
+        const before = await evaluate(`
+          const pane=document.querySelector('#fx-app .fc-pane--fixed');
+          const frame=pane.closest('.fc-app');
+          frame.style.setProperty('--fc-app-block-size',${JSON.stringify(height)});
+          frame.scrollIntoView({block:'start'});
+          await new Promise(r=>setTimeout(r,300));
+          pane.scrollTop=0;
+          const box=e=>{const b=e.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,height:b.height};};
+          const links=[...pane.querySelectorAll('.fc-pane__body a')];
+          const main=pane.parentElement.querySelector('.fc-app__main');
+          return {pane:box(pane),frame:box(frame),main:box(main),first:box(links[0]),last:box(links.at(-1)),body:box(pane.querySelector('.fc-pane__body')),
+            client:pane.clientHeight,scroll:pane.scrollHeight,links:links.length};
+        `);
+        assert.ok(before.links >= 3, `${height}: the pane has a list to reach`);
+        assert.ok(before.pane.height <= before.frame.height * 0.4 + 1, `${height}: the pane keeps to its share, ${before.pane.height} of ${before.frame.height}`);
+        assert.ok(before.main.height >= before.frame.height * 0.5, `${height}: the main column stays, ${before.main.height} of ${before.frame.height}`);
+        assert.ok(before.body.height >= before.last.bottom - before.first.top, `${height}: the body is as tall as its list, not a strip: ${before.body.height}`);
+        if (height === '20rem') assert.ok(before.first.top < before.pane.bottom - 4, `${height}: the first entry shows before any scrolling`);
+        // A wheel over the pane's header moves the whole pane.
+        await send('Input.dispatchMouseEvent', {type:'mouseWheel', x: Math.round((before.pane.left + before.pane.right) / 2), y: Math.round(before.pane.top + 10), deltaX: 0, deltaY: 600});
+        await new Promise(r => setTimeout(r, 400));
+        const after = await evaluate(`
+          const pane=document.querySelector('#fx-app .fc-pane--fixed');
+          const last=[...pane.querySelectorAll('.fc-pane__body a')].at(-1).getBoundingClientRect(), own=pane.getBoundingClientRect();
+          const result={scrolled:pane.scrollTop,reached:last.top>=own.top-1&&last.bottom<=own.bottom+1};
+          pane.scrollTop=0; pane.closest('.fc-app').style.setProperty('--fc-app-block-size','20rem');
+          return result;
+        `);
+        assert.ok(after.scrolled > 0, `${height}: a wheel over the pane scrolls it`);
+        assert.equal(after.reached, true, `${height}: scrolling reaches the last entry`);
+      }
+    } finally { await send('Emulation.clearDeviceMetricsOverride'); }
+  });
+
+  it("keeps a page title beside its detail, and readable when the column is too narrow for both", async () => {
+    await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+    await new Promise(r => setTimeout(r, 800));
+    for (const dir of ['ltr', 'rtl']) {
+      const result = await evaluate(`
+        document.documentElement.dir=${JSON.stringify(dir)};
+        const box=e=>{const b=e.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width};};
+        const host=document.createElement('div');
+        document.body.append(host);
+        const frame=(width,name)=>\`<div class="fc-app" style="--fc-app-block-size: 20rem; inline-size: \${width}">
+          <div class="fc-app__main"><section class="fc-page" aria-labelledby="t"><header class="fc-page__header">
+            <div class="fc-page__nav"><button class="fc-btn fc-btn--sm fc-btn--icon" type="button" aria-label="Back">&lt;</button></div>
+            <div class="fc-page__heading"><span class="fc-page__mark" aria-hidden="true">*</span>
+              <h1 class="fc-page__title" id="t">\${name}</h1>
+              <span class="fc-page__detail"><span class="fc-badge">Chat with Agent 206</span> <button class="fc-btn fc-btn--sm fc-btn--icon" type="button" aria-label="Rename">r</button></span></div>
+            <div class="fc-page__actions"><button class="fc-btn fc-btn--sm" type="button">Split view</button></div>
+          </header><div class="fc-page__body" tabindex="0">Body</div></section></div></div>\`;
+        const measure=(width,name)=>{
+          host.innerHTML=frame(width,name);
+          const main=host.querySelector('.fc-app__main'), title=host.querySelector('.fc-page__title'), detail=host.querySelector('.fc-page__detail'), actions=host.querySelector('.fc-page__actions');
+          return {main:box(main),title:box(title),detail:box(detail),actions:box(actions),text:title.scrollWidth};
+        };
+        const result={narrow:measure('12rem','Readable conversation'),wide:measure('60rem','Readable conversation'),long:measure('60rem','A conversation whose name is a whole sentence about what was asked and what came of it, and then some more of it')};
+        host.remove();
+        return result;
+      `);
+      const { narrow, wide, long } = result;
+      assert.ok(narrow.title.width >= 64, `${dir}: the title keeps a few words' room in a narrow column, got ${narrow.title.width}`);
+      assert.ok(narrow.detail.top >= narrow.title.bottom - 1, `${dir}: the detail goes under a title it has no room beside`);
+      for (const part of [narrow.title, narrow.detail, narrow.actions]) {
+        assert.ok(part.left >= narrow.main.left - .5 && part.right <= narrow.main.right + .5, `${dir}: the bar's parts stay inside a narrow column: ${JSON.stringify(part)} in ${JSON.stringify(narrow.main)}`);
+      }
+      // With room, the title is as long as its text and the detail follows it on the same row.
+      assert.ok(wide.title.width >= wide.text - 1, `${dir}: a title with room shows all of its text`);
+      assert.ok(wide.detail.top < wide.title.bottom && wide.detail.bottom > wide.title.top, `${dir}: the detail is beside the title`);
+      const between = dir === 'rtl' ? wide.title.left - wide.detail.right : wide.detail.left - wide.title.right;
+      assert.ok(between >= 0 && between <= 16, `${dir}: the detail follows the title, ${between}px after it`);
+      // A name longer than the bar is cut on its one row; the detail stays beside it.
+      assert.ok(long.title.width < long.text, `${dir}: a long title is cut, not wrapped`);
+      assert.ok(long.detail.top < long.title.bottom && long.detail.bottom > long.title.top, `${dir}: the detail stays beside a long title`);
+      assert.ok(long.actions.top < long.title.bottom, `${dir}: the bar stays one row for a long title`);
+    }
+  });
+
+  it("lays the columns of a narrow frame across the top, by the frame's own width", async () => {
+    await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+    await new Promise(r => setTimeout(r, 800));
+    for (const dir of ['ltr', 'rtl']) {
+      const result = await evaluate(`
+        document.documentElement.dir=${JSON.stringify(dir)};
+        const box=e=>{const b=e.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,height:b.height};};
+        const host=document.createElement('div');
+        document.body.append(host);
+        const frame=width=>\`<div class="fc-app" style="--fc-app-block-size: 30rem; inline-size: \${width}">
+          <div class="fc-app__main"><div class="fc-app__view"><div class="fc-app__columns">
+            <nav class="fc-nav" aria-label="Settings pages"><ul class="fc-nav__list">\${['General','Connections','Messengers','Commands and git','Security','Import','Get started','Appearance','Advanced','About','Labs','Updates','Storage','Privacy'].map(name=>\`<li><a class="fc-nav__link" href="#"><span class="fc-nav__label">\${name}</span></a></li>\`).join('')}</ul></nav>
+            <div class="fc-app__main"><section class="fc-page" aria-labelledby="t"><header class="fc-page__header"><div class="fc-page__heading"><h1 class="fc-page__title" id="t">General</h1></div><div class="fc-page__actions"><button class="fc-btn fc-btn--sm" type="button">Save</button></div></header><div class="fc-page__body" tabindex="0">Body</div></section></div>
+          </div></div></div></div>\`;
+        const measure=width=>{
+          host.innerHTML=frame(width);
+          const columns=host.querySelector('.fc-app__columns'), nav=host.querySelector('.fc-nav'), main=columns.querySelector('.fc-app__main');
+          const label=host.querySelector('.fc-nav__label'), body=host.querySelector('.fc-page__body'), action=host.querySelector('.fc-page__actions button');
+          return {columns:box(columns),nav:box(nav),main:box(main),label:box(label),body:box(body),action:box(action),
+            labelLines:Math.round(box(label).height/parseFloat(getComputedStyle(label).lineHeight)),navScrolls:nav.scrollHeight>nav.clientHeight};
+        };
+        const narrow=measure('20rem'), wide=measure('60rem');
+        const fixture=document.querySelector('#fx-app .fc-pane--fixed');
+        const fixed={pane:box(fixture),main:box(fixture.parentElement.querySelector('.fc-app__main')),frame:box(fixture.closest('.fc-app'))};
+        host.remove();
+        return {narrow,wide,fixed};
+      `);
+      const {narrow, wide, fixed} = result;
+      assert.ok(Math.abs(narrow.nav.width - narrow.columns.width) < 1, `${dir}: a narrow frame's navigation spans it, got ${narrow.nav.width} of ${narrow.columns.width}`);
+      assert.ok(Math.abs(narrow.main.width - narrow.columns.width) < 1, `${dir}: the page spans a narrow frame, got ${narrow.main.width}`);
+      assert.ok(narrow.main.top >= narrow.nav.bottom - 1, `${dir}: the page sits under the navigation`);
+      assert.ok(narrow.nav.height <= narrow.columns.height * 0.4 + 1, `${dir}: the navigation keeps to its share, got ${narrow.nav.height} of ${narrow.columns.height}`);
+      assert.equal(narrow.navScrolls, true, `${dir}: a long navigation scrolls inside its share`);
+      assert.equal(narrow.labelLines, 1, `${dir}: labels stay on one line`);
+      assert.ok(narrow.body.height >= 96 && narrow.action.width > 0 && narrow.action.bottom <= narrow.columns.bottom, `${dir}: the page body and its action stay visible`);
+      assert.ok(wide.main.top < wide.nav.bottom && Math.abs(wide.nav.height - wide.columns.height) < 1, `${dir}: a wide frame keeps the navigation beside the page`);
+      assert.ok(wide.nav.width + wide.main.width <= wide.columns.width + 1, `${dir}: a wide frame's columns share the row`);
+      // The fixture's frame is as wide as the demo's column: wider than 36rem here.
+      assert.ok(fixed.frame.width >= 576 ? fixed.main.top < fixed.pane.bottom : fixed.main.top >= fixed.pane.bottom - 1, `${dir}: the fixed pane follows the same rule`);
+    }
+  });
+
   it("renders all fixtures under reduced motion and forced colors", async () => {
     try {
       await send("Page.navigate", { url: `${server.origin}/demo/fixtures.html` });

@@ -1043,7 +1043,8 @@ is an anchor with no `href` and `aria-disabled`. Arrows are generated and mirror
 
 `nav.css` plus the `nav` binding (`FutureCssNav`, `bindNavs`). The app's primary
 navigation: links in a column, optionally grouped, that can collapse to an icon rail.
-`.fc-sidebar` is the two-column *layout* primitive; this is `.fc-nav`.
+`.fc-sidebar` is the two-column *layout* primitive; this is `.fc-nav`. `.fc-nav--compact`
+shortens the rows (`--fc-nav-row-size`) for an application with many destinations.
 
 ```html
 <nav class="fc-nav" id="app-nav" aria-label="Main">
@@ -1166,7 +1167,9 @@ per pair (HTML allows it, and assistive technology ignores the `<div>`).
 The layout is intrinsic: the term takes `--fc-dl-term-size` (10rem) and the value wraps
 under it once the two no longer fit, so no media or container query is involved. Values
 break anywhere, so ids and hashes cannot overflow. `--divided` adds rules between pairs;
-`--stacked` puts the term above the value at every width. Nothing moves and nothing
+`--stacked` puts the term above the value at every width; `--compact` makes each term
+as wide as its words and lines the values up on the end edge, for figures in a narrow
+pane. Nothing moves and nothing
 relies on a background colour, so it needs no reduced-motion or forced-colours branch.
 
 ## Spinners (implemented)
@@ -1263,7 +1266,9 @@ iconMarkup("error", { label: "Build failed" }); // a meaningful standalone image
   uses the same shape for "failed to load", so a failure never looks like no results.
 - `disclosure.css`: `<details class="fc-disclosure">`. A shared `name` makes an
   exclusive accordion with no script; opening animates via `::details-content` and
-  `interpolate-size` where supported. `--boxed` draws each item as a card.
+  `interpolate-size` where supported. `--boxed` draws each item as a card. A
+  `.fc-disclosure__hint` inside the summary is a few muted words at the end, beside the
+  chevron, that say what a closed section holds.
 
 ## AI answer parts (implemented)
 
@@ -1517,6 +1522,106 @@ and a content area. `bindNavs(document)` supplies the sidebar collapse behavior;
 the demo switches from side-by-side to stacked content when its own container
 is narrow, so the example remains usable at 400% zoom and in RTL.
 
+
+## Application frame
+
+`app.css` lays out an application that fills its window. It has three blocks,
+each usable without the others.
+
+- `.fc-app` is the window: a row as tall as the viewport that never scrolls. Put
+  the `fc-nav` sidebar first, then `.fc-app__main`, the column beside it. Banners
+  go at the top of that column and `.fc-app__view` fills what they leave.
+  `.fc-app__columns` divides a view into a second navigation or a pane and
+  another `.fc-app__main`. Set `--fc-app-block-size` to embed the frame in
+  something shorter than the viewport.
+- `.fc-page` is one view: a single `.fc-page__header` over a scrolling
+  `.fc-page__body`. The header holds `.fc-page__nav` (back and forward),
+  `.fc-page__heading` (an optional decorative `.fc-page__mark`, the
+  `.fc-page__title` and an optional `.fc-page__detail`) and `.fc-page__actions`.
+  `.fc-page__header--accent` tints the bar with the accent. In the body,
+  `.fc-page__content` is a centred column of sections and `.fc-page__lead` says
+  what the page is for. `.fc-page__body--fill` removes the padding and scroll for
+  content that lays itself out, such as a split or a chat transcript.
+- `.fc-pane` is a column beside a page: `.fc-pane__header` with a
+  `.fc-pane__title` and `.fc-pane__actions`, optional `.fc-pane__tools` that stay
+  while the list scrolls, and a scrolling `.fc-pane__body`. A pane sits before
+  the page by default; `.fc-pane--end` sits after it, `.fc-pane--plain` is a
+  column of the content itself, and `.fc-pane--fixed` gives it a width
+  (`--fc-pane-size`, 16rem) where no split does. `.fc-pane__header--compact`
+  labels one column among several.
+
+A page has one header. A list to choose from, or details of what is open, goes in
+a pane beside the page rather than in a second bar above it; settings and
+occasional forms go in a dialog. The page header and the pane header share a
+minimum height (`--fc-app-bar-size`), so their bottom edges form one line.
+
+In a narrow window the frame gives way in a fixed order. The main column keeps a
+usable width (`--fc-app-main-min`, 12rem, and never more than 70% of the frame), so
+an expanded sidebar takes what is left instead of covering the page. A page header
+that cannot fit its heading (`--fc-page-heading-min`, 12rem) beside the navigation
+and the actions wraps them onto rows of their own, so the title never shrinks to
+nothing. Inside the heading the title keeps a few words' room (`--fc-page-title-min`,
+5rem): a detail that does not fit beside that goes under it. A pane body narrowed by a splitter reduces its padding and breaks words, so
+it never scrolls sideways. When `.fc-app` or the `.fc-app__main` around
+`.fc-app__columns` is narrower than 36rem, the columns stack: the navigation or
+`.fc-pane--fixed` lies across the top, at most 40% of the height, and the main column
+takes the full width below. A fixed pane across the top is as tall as what it holds
+and scrolls as a whole, header and tools included, so its list shows without scrolling
+and a short window can still reach the end of it. A second navigation in columns
+should not be collapsible; its labels stay readable in both layouts.
+
+The title is one line and elides. Set `data-fc-truncated="true"` and a `title`
+with the full text whenever the name comes from data. Name the page with
+`aria-labelledby` pointing at its title, and each pane with its own title or an
+`aria-label`. Give a scrolling `.fc-page__body` `tabindex="0"`, so the keyboard can
+scroll a page whose content holds nothing focusable; a pane body that can scroll and
+holds only text needs the same. The frame has no binding and no motion.
+
+```html
+<div class="fc-app">
+  <nav class="fc-nav" aria-label="Main">…</nav>
+  <div class="fc-app__main">
+    <main class="fc-app__view">
+      <div class="fc-split fc-split--fill">
+        <div class="fc-split__pane fc-split__pane--primary" id="chats" style="--fc-split-size: 28%">
+          <aside class="fc-pane" aria-labelledby="chats-title">
+            <header class="fc-pane__header">
+              <h2 class="fc-pane__title" id="chats-title">Conversations</h2>
+              <div class="fc-pane__actions">
+                <button class="fc-btn fc-btn--ghost fc-btn--sm fc-btn--icon" type="button" aria-label="New conversation">+</button>
+              </div>
+            </header>
+            <div class="fc-pane__tools">…search…</div>
+            <div class="fc-pane__body"><ul class="fc-list">…</ul></div>
+          </aside>
+        </div>
+        <div class="fc-splitter" role="separator" tabindex="0" aria-orientation="vertical"
+             aria-controls="chats" aria-label="Conversations" aria-valuenow="28"
+             aria-valuemin="15" aria-valuemax="50"></div>
+        <div class="fc-split__pane">
+          <section class="fc-page" aria-labelledby="chat-title">
+            <header class="fc-page__header fc-page__header--accent">
+              <div class="fc-page__heading">
+                <span class="fc-page__mark" aria-hidden="true">…icon…</span>
+                <h1 class="fc-page__title" id="chat-title">Release notes</h1>
+                <span class="fc-page__detail">Running</span>
+              </div>
+              <div class="fc-page__actions">
+                <button class="fc-btn fc-btn--ghost fc-btn--sm" type="button" aria-expanded="false">Details</button>
+              </div>
+            </header>
+            <div class="fc-page__body fc-page__body--fill">…transcript and composer…</div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+```
+
+`.fc-split--fill` (in `splitter.css`) makes a split the whole of its region, and
+`.fc-nav--compact` (in `nav.css`) shortens the sidebar's rows for an application
+with many destinations.
 
 ## Control groups and integrated composers
 
@@ -1855,6 +1960,7 @@ A resizable element, where the handle is its inline-end edge (or its block-end e
 | `aria-disabled="true"` | splitter | Fixed size; stays focusable so the boundary can still be found |
 | `data-step` | splitter | Arrow-key step: 5 (percent) or 16 (pixels) by default; Shift moves ten steps |
 | `fc-split--stacked` | split | Panes stacked in the block direction. Needs a block size: `--fc-split-block-size`, default 20rem |
+| `fc-split--fill` | split | The split is the whole of its region (an application view, a filling page body) and takes its height |
 | `fc-split__pane--primary` | pane | The pane the value sizes, on either side of the bar |
 | `fc-splitter--edge` | splitter | Sits on the edge of its `fc-resizable` parent; the value is in pixels |
 | `fc-resizable--block` | resizable | Resizes block size instead of inline size |

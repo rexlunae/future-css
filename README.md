@@ -30,7 +30,7 @@ typing dots, pulse, stream bars, orbit, sparkle), skeleton, progress, avatar, em
 actions, agent status row, reasoning trace, citations and sources, suggested prompts, tool call / step
 trace, composer, context strip, select/listbox, code block, diff viewer, git surface,
 terminal, rich text editor, context menu, data grid, and embedded browser chrome.
-App chrome and compound controls include masthead, control group, navbar, toolbar,
+App chrome and compound controls include the application frame (window, pages, panes), masthead, control group, navbar, toolbar,
 button group, split button, segmented buttons, FAB, list, search, divider, slider,
 carousel, datepicker, theme picker, multiselect, and form variants.
 

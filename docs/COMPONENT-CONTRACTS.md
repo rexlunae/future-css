@@ -836,6 +836,32 @@ Native navigation and header actions work. WASM is optional and has a JS fallbac
 
 Avoid a second unnamed navigation landmark with identical links.
 
+## app
+
+### Anatomy
+
+The [complete markup and state examples](../demo/fixtures.html#fx-app) define required parts, labels and attributes. `.fc-app` holds a navigation sidebar and `.fc-app__main`; `.fc-app__view` holds one `.fc-page`, or `.fc-app__columns` with a pane and another main column. A page is a `.fc-page__header` (nav, heading with mark, title and detail, actions) over a `.fc-page__body`; a pane is a `.fc-pane__header` (title, actions), optional `.fc-pane__tools` and a `.fc-pane__body`. Load `future-css/components/app` with the token foundation, plus nav, splitter and button for the parts used.
+
+### States
+
+The frame has no states of its own; the fixture shows its variants: accent and plain page headers, a filling body, start, end, plain and fixed panes, and a compact pane header. Controls placed in a header keep the hover, active, focus-visible and disabled styles of their own components. An elided title declares itself with `data-fc-truncated="true"`. In a narrow window the main column keeps `--fc-app-main-min` (12rem, at most 70% of the frame) beside an expanded sidebar, the page header wraps its navigation, heading and actions onto separate rows once the heading cannot keep `--fc-page-heading-min` (12rem), the detail wraps under a title that cannot keep `--fc-page-title-min` (5rem) beside it, and a narrowed pane body reduces its padding and breaks words instead of scrolling sideways. Below 36rem of room, `.fc-app__columns` stacks: its navigation or fixed pane lies across the top, at most 40% of the height, and the main column fills the width under it. A fixed pane there scrolls as a whole (`--fc-pane-body-flex`, `--fc-pane-body-overflow`), not under a header that stays.
+
+### Accessibility
+
+One `<main>` per document on the view. Name each page with `aria-labelledby` on its `<h1>` and each pane (`<aside>` or `<section>`) with its `<h2>` or an `aria-label`; the mark is decorative and `aria-hidden`. A page has one header, so a screen reader meets one heading per view rather than a stack of bars. Only bodies scroll: a page body takes `tabindex="0"` so the keyboard can scroll it, and a pane body that holds no focusable control needs the same. Forced colours keep the bars' and panes' borders.
+
+### Internationalization
+
+Logical spacing and edges follow `dir`: a start pane's border faces the page in both directions. Pane titles wrap; a page title elides on one line, so keep the full localized text in `title`. Verify this fixture at 320px in both directions before adapting its markup; a fixed pane gives up width before the main column disappears.
+
+### No-JS fallback
+
+The frame is layout only and needs no script. Resizing a split and collapsing the sidebar are the splitter and nav bindings; without them the panes keep their markup sizes and the sidebar stays expanded.
+
+### When not to use it
+
+Do not use the frame for a document that should scroll as a whole, such as an article or a marketing page; use `fc-container` and the masthead. Do not stack a second page header or a toolbar row under the first: move its content into the header's actions, a pane or a dialog.
+
 ## menu
 
 ### Anatomy

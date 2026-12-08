@@ -547,6 +547,7 @@ Status is **Shipped** (an existing component covers it), **Gap** (scheduled belo
 | | Lists | `fc-list`: static, linked, button and control rows, one to three lines | Shipped, D2 |
 | Navigation | Top app bar | `fc-masthead` | Shipped |
 | | Navigation drawer | `fc-nav` | Shipped |
+| | App frame, top app bar per view, side panes | `fc-app`, `fc-page`, `fc-pane` | Shipped |
 | | Navigation rail | `fc-nav` rail (toggle's `aria-expanded`) | Shipped |
 | | Navigation bar (bottom) | `fc-navbar` | Shipped, D3 |
 | | Toolbars (docked and floating) | `fc-toolbar`, `--docked`, `--floating`, `toolbar` binding | Shipped, D3 |

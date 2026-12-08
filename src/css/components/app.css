@@ -1,0 +1,394 @@
+/*!
+ * future-css -- application frame
+ *
+ * The layout of an application that fills its window: navigation beside a main
+ * column, one title bar over each view, and panes beside the view's content.
+ * Three blocks, each usable without the others.
+ *
+ *   <div class="fc-app">
+ *     <nav class="fc-nav" aria-label="Main">…</nav>
+ *     <div class="fc-app__main">
+ *       <div class="fc-alert" role="status">…</div>
+ *       <main class="fc-app__view">
+ *         <section class="fc-page" aria-labelledby="projects-title">
+ *           <header class="fc-page__header">
+ *             <div class="fc-page__nav">…back, forward…</div>
+ *             <div class="fc-page__heading">
+ *               <span class="fc-page__mark" aria-hidden="true">…icon…</span>
+ *               <h1 class="fc-page__title" id="projects-title">Projects</h1>
+ *               <span class="fc-page__detail">3 open</span>
+ *             </div>
+ *             <div class="fc-page__actions">…</div>
+ *           </header>
+ *           <div class="fc-page__body" tabindex="0">
+ *             <div class="fc-page__content">
+ *               <p class="fc-page__lead">What this page is for.</p>
+ *               …
+ *             </div>
+ *           </div>
+ *         </section>
+ *       </main>
+ *     </div>
+ *   </div>
+ *
+ * `.fc-app` is the window: it is as tall as the viewport and never scrolls.
+ * What scrolls is a page's body or a pane's body, so a title bar stays put
+ * without `position: sticky` and two regions can scroll independently. A page
+ * body takes `tabindex="0"` so the keyboard can scroll it when nothing inside
+ * takes focus; a filling body does not scroll and needs none.
+ *
+ * A page has ONE header. A view that needs a list to pick from or details of
+ * what is open puts them in a `.fc-pane` beside the page (inside a split, or in
+ * `.fc-app__columns`), not in a second bar above it:
+ *
+ *   <aside class="fc-pane" aria-labelledby="chats-title">
+ *     <header class="fc-pane__header">
+ *       <h2 class="fc-pane__title" id="chats-title">Conversations</h2>
+ *       <div class="fc-pane__actions">…</div>
+ *     </header>
+ *     <div class="fc-pane__tools">…search, filters…</div>
+ *     <div class="fc-pane__body">…</div>
+ *   </aside>
+ *
+ * The page header and the pane header share a minimum height, so their bottom
+ * edges form one line across the window.
+ *
+ * Nothing here moves, so reduced motion needs no override.
+ */
+
+@layer fc.components {
+  /* ---- The window ------------------------------------------------------ */
+
+  .fc-app {
+    display: flex;
+    /* Columns inside respond to the room they have, not to the viewport. */
+    container: fc-app-region / inline-size;
+    min-inline-size: 0;
+    /* The slot lets an embedded frame (a demo, a panel) take another height. */
+    block-size: var(--fc-app-block-size, 100dvh);
+    overflow: hidden;
+    color: var(--fc-color-text-default);
+    background-color: var(--fc-color-bg-canvas);
+    background-image: var(--fc-theme-canvas-image, none);
+  }
+
+  /* The column beside the navigation, or beside a pane inside the view. */
+  .fc-app__main {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    container: fc-app-region / inline-size;
+    /*
+     * In a narrow window an expanded sidebar gives way before the page does:
+     * the column keeps a usable width and the navigation takes what is left.
+     */
+    min-inline-size: min(var(--fc-app-main-min, 12rem), 70%);
+    min-block-size: 0;
+    block-size: 100%;
+    overflow: hidden;
+  }
+
+  /* The part of the column a view fills: what banners above it leave. */
+  .fc-app__view {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  /* A view divided into columns: a second navigation or a pane, then a main column. */
+  .fc-app__columns {
+    display: flex;
+    flex: 1 1 0;
+    min-inline-size: 0;
+    min-block-size: 0;
+    block-size: 100%;
+    overflow: hidden;
+  }
+
+  /* ---- A page: one title bar over scrolling content --------------------- */
+
+  .fc-page {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+    block-size: 100%;
+  }
+
+  /* Its groups wrap onto more rows when the page is too narrow for one. */
+  .fc-page__header {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fc-space-2);
+    min-block-size: var(--fc-app-bar-size, var(--fc-space-12));
+    padding-block: var(--fc-space-1);
+    padding-inline: var(--fc-space-3) var(--fc-space-4);
+    color: var(--fc-color-text-default);
+    background-color: var(--fc-color-bg-surface);
+    border-block-end: var(--fc-border-width-thin) solid var(--fc-color-border-subtle);
+  }
+
+  /* Tinted with the accent, so the palette colours the frame and not only its controls. */
+  .fc-page__header--accent {
+    --fc-content-fg: var(--fc-color-accent-text);
+    color: var(--fc-color-accent-text);
+    background-color: var(--fc-color-accent-bg-subtle);
+    border-block-end-color: var(--fc-color-accent-border);
+  }
+
+  /* Back and forward, before the heading. */
+  .fc-page__nav {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  /*
+   * The heading keeps room for its mark, some of the title and the detail. When
+   * the row cannot give it that, it moves to a row of its own, and so do the
+   * actions after it, instead of the title being squeezed to nothing. In a
+   * column too narrow even for that, the detail goes under the title.
+   */
+  .fc-page__heading {
+    display: flex;
+    flex: 1 1 var(--fc-page-heading-min, 12rem);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--fc-space-2);
+    min-inline-size: min(var(--fc-page-heading-min, 12rem), 100%);
+  }
+
+  /* The page's icon on a small tile. Decorative: the title names the page. */
+  .fc-page__mark {
+    display: inline-flex;
+    flex: none;
+    padding: var(--fc-space-1-5);
+    color: var(--fc-color-accent-text);
+    background-color: var(--fc-color-bg-surface);
+    border: var(--fc-border-width-thin) solid var(--fc-color-accent-border);
+    border-radius: var(--fc-radius-md);
+  }
+
+  /*
+   * One line, so the bar keeps its height whatever the page is called. The
+   * elision is declared, not silent: set `data-fc-truncated="true"` and a
+   * `title` with the full text when the name can outgrow the bar.
+   *
+   * The title asks for a few words' room and grows to its own length and no
+   * further, so the detail stays beside it, and wraps under it only when the
+   * few words would not fit.
+   */
+  .fc-page__title {
+    flex: 1 1 var(--fc-page-title-min, 5rem);
+    min-inline-size: 0;
+    max-inline-size: max-content;
+    margin: 0;
+    overflow: hidden;
+    font-size: var(--fc-font-size-md);
+    font-weight: var(--fc-font-weight-semibold);
+    line-height: var(--fc-line-height-snug);
+    letter-spacing: var(--fc-tracking-tight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A short status beside the title: a count, a state. */
+  .fc-page__detail {
+    flex: none;
+    font-size: var(--fc-font-size-sm);
+  }
+
+  .fc-page__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--fc-space-1);
+    margin-inline-start: auto;
+  }
+
+  .fc-page__body {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: clamp(var(--fc-space-4), 2vw, var(--fc-space-6));
+    overflow: auto;
+  }
+
+  /* For content that lays itself out and scrolls its own parts: a split, a transcript. */
+  .fc-page__body--fill {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* A centred column of sections, so lines stay readable on a wide window. */
+  .fc-page__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fc-space-4);
+    max-inline-size: var(--fc-page-measure, 70rem);
+    margin-inline: auto;
+  }
+
+  /* One or two sentences on what the page is for, under the bar instead of a hero. */
+  .fc-page__lead {
+    max-inline-size: var(--fc-size-measure);
+    margin: 0;
+    color: var(--fc-content-muted, var(--fc-color-text-muted));
+  }
+
+  /* ---- A pane: a column beside the page -------------------------------- */
+
+  .fc-pane {
+    display: flex;
+    /* Under banners in a filling page body, or beside a fixed pane, it takes what is left. */
+    flex: 1 1 0;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+    block-size: 100%;
+    overflow: hidden;
+    color: var(--fc-color-text-default);
+    background-color: var(--fc-color-bg-subtle);
+    border-inline-end: var(--fc-border-width-thin) solid var(--fc-color-border-subtle);
+  }
+
+  /* After the page: the edge is drawn on the side that faces it. */
+  .fc-pane--end {
+    border-inline-start: var(--fc-border-width-thin) solid var(--fc-color-border-subtle);
+    border-inline-end: 0;
+  }
+
+  /*
+   * Beside a main column in `.fc-app__columns`, where nothing else gives the
+   * pane a width. It never takes more than its share of a narrow window.
+   */
+  .fc-pane--fixed {
+    flex: none;
+    inline-size: min(var(--fc-pane-size, 16rem), 45%);
+  }
+
+  /* A column of the content itself, such as one of two documents side by side. */
+  .fc-pane--plain {
+    background-color: var(--fc-color-bg-surface);
+    border-inline-end: 0;
+  }
+
+  .fc-pane__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--fc-space-2);
+    min-block-size: var(--fc-app-bar-size, var(--fc-space-12));
+    padding-block: var(--fc-space-1);
+    padding-inline: var(--fc-space-4) var(--fc-space-2);
+    border-block-end: var(--fc-border-width-thin) solid var(--fc-color-border-subtle);
+  }
+
+  /* A label for one column among several, lighter than the page's bar above it. */
+  .fc-pane__header--compact {
+    min-block-size: var(--fc-size-target-comfortable);
+    font-size: var(--fc-font-size-sm);
+  }
+
+  .fc-pane__title {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    margin: 0;
+    font-size: inherit;
+    font-weight: var(--fc-font-weight-semibold);
+    line-height: var(--fc-line-height-snug);
+    overflow-wrap: anywhere;
+  }
+
+  .fc-pane__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--fc-space-1);
+    margin-inline-start: auto;
+  }
+
+  /* Search and filters: they stay while the body scrolls under them. */
+  .fc-pane__tools {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--fc-space-2);
+    padding: var(--fc-space-2) var(--fc-space-3) 0;
+  }
+
+  /*
+   * A splitter can leave a pane a few characters wide. Its padding gives way
+   * and words break, so reading it never needs sideways scrolling.
+   */
+  .fc-pane__body {
+    flex: var(--fc-pane-body-flex, 1 1 0);
+    min-block-size: 0;
+    padding-block: var(--fc-space-3);
+    padding-inline: min(var(--fc-space-3), 8%);
+    overflow: var(--fc-pane-body-overflow, auto);
+    overflow-wrap: anywhere;
+    scrollbar-width: thin;
+  }
+
+  /*
+   * Too narrow for a second column: the navigation or fixed pane of
+   * `.fc-app__columns` lies across the top, no taller than its share, and the
+   * main column takes the full width under it. The labels stay readable, which
+   * a squeezed column or an icon rail without a toggle would not give.
+   */
+  @container fc-app-region (inline-size < 36rem) {
+    .fc-app__columns {
+      --fc-nav-size: 100%;
+      --fc-nav-block-size: auto;
+      --fc-nav-max-block-size: 40%;
+      --fc-nav-inline-edge: 0;
+      --fc-nav-block-edge: var(--fc-border-width-thin);
+      flex-direction: column;
+    }
+
+    /*
+     * Across the top the pane is as tall as what it holds, up to its share,
+     * and scrolls as a whole: a body scrolling under a header and tools that
+     * stay could be left no room at all in a short window.
+     */
+    .fc-pane--fixed {
+      --fc-pane-body-flex: none;
+      --fc-pane-body-overflow: visible;
+
+      inline-size: 100%;
+      block-size: auto;
+      max-block-size: 40%;
+      overflow: auto;
+      scrollbar-width: thin;
+      border-inline-end: 0;
+      border-block-end: var(--fc-border-width-thin) solid var(--fc-color-border-subtle);
+    }
+  }
+
+  /*
+   * Forced colours drop backgrounds, so the bars and panes are told apart by
+   * their borders, which are kept and drawn in the system text colour.
+   */
+  @media (forced-colors: active) {
+    .fc-page__header,
+    .fc-page__header--accent,
+    .fc-pane,
+    .fc-pane__header {
+      border-color: CanvasText;
+    }
+
+    .fc-page__mark {
+      color: CanvasText;
+      border-color: CanvasText;
+    }
+  }
+}

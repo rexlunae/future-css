@@ -46,10 +46,16 @@
     gap: var(--fc-space-4);
     inline-size: var(--fc-nav-size, 16rem);
     max-inline-size: 100%;
-    block-size: 100%;
+    /*
+     * A column beside the content by default. A frame too narrow for that
+     * (`.fc-app__columns`) sets these to lay it across the top instead.
+     */
+    block-size: var(--fc-nav-block-size, 100%);
+    max-block-size: var(--fc-nav-max-block-size, none);
     padding: var(--fc-space-3) var(--fc-space-2);
     background-color: var(--fc-color-bg-subtle);
-    border-inline-end: var(--fc-border-width-thin) solid var(--fc-color-border-subtle);
+    border-inline-end: var(--fc-nav-inline-edge, var(--fc-border-width-thin)) solid var(--fc-color-border-subtle);
+    border-block-end: var(--fc-nav-block-edge, 0) solid var(--fc-color-border-subtle);
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: thin;
@@ -73,6 +79,12 @@
     --fc-nav-label-size: var(--fc-space-px);
     --fc-nav-label-clip: inset(50%);
     --fc-nav-label-wrap: nowrap;
+  }
+
+  /* Shorter rows and closer sections, for an app with many destinations. */
+  .fc-nav--compact {
+    --fc-nav-row-size: var(--fc-space-8);
+    gap: var(--fc-space-3);
   }
 
   .fc-nav__header {
@@ -238,7 +250,7 @@
     display: flex;
     align-items: center;
     gap: var(--fc-space-2);
-    min-block-size: var(--fc-size-target-comfortable);
+    min-block-size: var(--fc-nav-row-size, var(--fc-size-target-comfortable));
     padding-block: var(--fc-space-1);
     padding-inline: var(--fc-space-2);
     color: var(--fc-color-text-muted);

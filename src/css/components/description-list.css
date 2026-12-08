@@ -51,6 +51,7 @@
     flex: 0 0 var(--fc-dl-term-size, 10rem);
     /* A long term wraps inside its column rather than pushing the value off. */
     min-inline-size: 0;
+    max-inline-size: 100%;
     overflow-wrap: anywhere;
     color: var(--fc-content-muted, var(--fc-color-text-muted));
     font-weight: var(--fc-font-weight-medium);
@@ -62,6 +63,7 @@
     min-inline-size: 0;
     margin: 0;
     color: var(--fc-content-fg, var(--fc-color-text-default));
+    text-align: var(--fc-dl-value-align, start);
     /* Ids, hashes and URLs have no break opportunities and would overflow. */
     overflow-wrap: anywhere;
   }
@@ -81,6 +83,16 @@
   /* Term above value at every width: dense panels and long terms. */
   .fc-dl--stacked {
     --fc-dl-term-size: 100%;
+  }
+
+  /*
+   * Figures in a narrow pane: each term is as wide as its words, and the values
+   * line up on the end edge, the way a receipt reads.
+   */
+  .fc-dl--compact {
+    --fc-dl-term-size: max-content;
+    --fc-dl-value-min: 5rem;
+    --fc-dl-value-align: end;
   }
 
   /*

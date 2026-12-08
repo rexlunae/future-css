@@ -53,6 +53,20 @@
  * The page header and the pane header share a minimum height, so their bottom
  * edges form one line across the window.
  *
+ * In a window too narrow for an expanded sidebar beside the page, the sidebar
+ * keeps its rail's place and, expanded, lies over the column as a drawer
+ * instead of squeezing it. A scrim just before the sidebar covers the column
+ * while the drawer is open; clicking it should collapse the sidebar:
+ *
+ *   <div class="fc-app__scrim" aria-hidden="true"></div>
+ *   <nav class="fc-nav" …>…</nav>
+ *   <div class="fc-app__main">…</div>
+ *
+ * The scrim is laid out (though invisible) throughout a narrow frame and
+ * `display: none` otherwise, so a script can ask whether the sidebar would
+ * cover the page: an open drawer is closed again by a link chosen in it, by
+ * Escape, and by the scrim.
+ *
  * Nothing here moves, so reduced motion needs no override.
  */
 
@@ -377,6 +391,57 @@
       scrollbar-width: thin;
       border-inline-end: 0;
       border-block-end: var(--fc-border-width-thin) solid var(--fc-color-border-subtle);
+    }
+  }
+
+  /* ---- A narrow window: the sidebar becomes a drawer --------------------- */
+
+  .fc-app__scrim {
+    display: none;
+  }
+
+  /*
+   * Only the frame's own sidebar, the one directly in `.fc-app`, becomes a
+   * drawer; a second navigation inside `.fc-app__columns` lies across the top
+   * as above.
+   */
+  @container fc-app-region (inline-size < 36rem) {
+    .fc-app > .fc-nav:has(> .fc-nav__header > .fc-nav__toggle[aria-expanded="true"]) {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      max-inline-size: 85%;
+      box-shadow: var(--fc-shadow-overlay);
+    }
+
+    /* The rail's place stays, so the column does not jump as the drawer opens. */
+    .fc-app:has(> .fc-nav > .fc-nav__header > .fc-nav__toggle[aria-expanded="true"]) > .fc-app__main {
+      margin-inline-start: calc(var(--fc-size-target-comfortable) + var(--fc-space-4));
+    }
+
+    .fc-app__scrim {
+      position: absolute;
+      inset: 0;
+      z-index: var(--fc-z-overlay);
+      display: block;
+      visibility: hidden;
+      background-color: color-mix(
+        in oklch,
+        light-dark(var(--fc-color-bg-inverse), var(--fc-color-bg-sunken)) 40%,
+        transparent
+      );
+    }
+
+    .fc-app:has(> .fc-nav > .fc-nav__header > .fc-nav__toggle[aria-expanded="true"]) > .fc-app__scrim {
+      visibility: visible;
+    }
+
+    /*
+     * On the scrim's level, and after it in the frame, so drawn above it. A
+     * flex item takes a z-index without being positioned.
+     */
+    .fc-app > .fc-nav {
+      z-index: var(--fc-z-overlay);
     }
   }
 

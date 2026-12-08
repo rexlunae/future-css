@@ -5042,6 +5042,82 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
     assert.equal(result.foreign, "other", "destroy never removes another binding's marker");
   });
 
+  it("lays an expanded sidebar over a narrow frame as a drawer, which a link, Escape or the scrim closes", async () => {
+    await loadBindings();
+    for (const dir of ['ltr', 'rtl']) {
+      const result = await evaluate(`
+        document.documentElement.dir=${JSON.stringify(dir)};
+        const box=e=>{const b=e.getBoundingClientRect();return {left:b.left,right:b.right,width:b.width,height:b.height};};
+        const settle=root=>Promise.all(root.getAnimations({subtree:true}).map(a=>a.finished));
+        const host=document.createElement('div');
+        document.body.append(host);
+        const run=async width=>{
+          host.innerHTML=\`<div class="fc-app" style="--fc-app-block-size: 24rem; inline-size: \${width}">
+            <div class="fc-app__scrim" aria-hidden="true"></div>
+            <nav class="fc-nav fc-nav--compact" aria-label="Main"><div class="fc-nav__header"><span class="fc-nav__title">Workspace</span>
+              <button class="fc-nav__toggle" type="button" aria-label="Sidebar" aria-expanded="false"></button></div>
+              <ul class="fc-nav__list"><li><a class="fc-nav__link" href="#drawer"><span class="fc-nav__label">Projects</span></a></li>
+                <li><a class="fc-nav__link" href="#drawer"><span class="fc-nav__label">Activity</span></a></li></ul></nav>
+            <div class="fc-app__main"><section class="fc-page" aria-labelledby="dt"><header class="fc-page__header"><div class="fc-page__heading"><h1 class="fc-page__title" id="dt">Projects</h1></div></header><div class="fc-page__body" tabindex="0">Body</div></section></div>
+          </div>\`;
+          const frame=host.querySelector('.fc-app'), nav=host.querySelector('.fc-nav'), main=host.querySelector('.fc-app__main');
+          const toggle=host.querySelector('.fc-nav__toggle'), scrim=host.querySelector('.fc-app__scrim'), link=host.querySelector('.fc-nav__link');
+          const binding=new NV.FutureCssNav(nav);
+          const read=()=>({nav:box(nav),main:box(main),frame:box(frame),position:getComputedStyle(nav).position,
+            scrim:getComputedStyle(scrim).visibility,scrimShown:getComputedStyle(scrim).display!=='none',drawer:binding.drawer});
+          await settle(nav);
+          const rail=read();
+          const open=async()=>{binding.setExpanded(true);await settle(nav);};
+          await open();
+          const expanded=read();
+          // Whatever is at the middle of the page while the drawer is open.
+          frame.scrollIntoView({block:'start'});
+          const seen=box(main), top=frame.getBoundingClientRect().top;
+          // At the far end of the page from the drawer.
+          const far=${JSON.stringify(dir)}==='rtl'?seen.left+8:seen.right-8;
+          const covering=document.elementFromPoint(far,top+150);
+          const hit=covering===scrim?'scrim':nav.contains(covering)?'nav':covering?'page':'nothing';
+          link.addEventListener('click',e=>e.preventDefault(),{once:true});
+          link.click();
+          const afterLink=binding.expanded;
+          await open();
+          link.focus();
+          link.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+          const afterEscape={expanded:binding.expanded,focus:document.activeElement===toggle};
+          await open();
+          scrim.click();
+          const afterScrim=binding.expanded;
+          binding.destroy();
+          return {rail,expanded,hit,afterLink,afterEscape,afterScrim};
+        };
+        const narrow=await run('20rem'), wide=await run('60rem');
+        host.remove();
+        document.documentElement.dir='ltr';
+        return {narrow,wide};
+      `);
+      const {narrow, wide} = result;
+      assert.equal(narrow.rail.scrimShown, true, `${dir}: a narrow frame lays out its scrim`);
+      assert.equal(narrow.rail.scrim, 'hidden', `${dir}: the scrim is invisible beside a rail`);
+      assert.equal(narrow.expanded.position, 'absolute', `${dir}: the expanded sidebar lies over the page`);
+      assert.equal(narrow.expanded.drawer, true, `${dir}: the binding knows it is a drawer`);
+      assert.equal(narrow.expanded.scrim, 'visible', `${dir}: the scrim covers the page while the drawer is open`);
+      assert.ok(Math.abs(narrow.expanded.main.width - narrow.rail.main.width) < 1 && Math.abs(narrow.expanded.main.left - narrow.rail.main.left) < 1,
+        `${dir}: the page keeps its place as the drawer opens, ${narrow.rail.main.left}/${narrow.rail.main.width} -> ${narrow.expanded.main.left}/${narrow.expanded.main.width}`);
+      assert.ok(narrow.expanded.nav.width > narrow.rail.nav.width * 2, `${dir}: the drawer shows the labels`);
+      assert.ok(narrow.expanded.nav.width <= narrow.expanded.frame.width * 0.85 + 1, `${dir}: the drawer leaves some of the page in sight`);
+      assert.equal(narrow.hit, 'scrim', `${dir}: the scrim, not the page, takes a click beside the drawer`);
+      assert.equal(narrow.afterLink, false, `${dir}: choosing a link closes the drawer`);
+      assert.deepEqual(narrow.afterEscape, {expanded: false, focus: true}, `${dir}: Escape closes the drawer and focus returns to the toggle`);
+      assert.equal(narrow.afterScrim, false, `${dir}: a click on the scrim closes the drawer`);
+      assert.equal(wide.rail.scrimShown, false, `${dir}: a wide frame has no scrim`);
+      assert.equal(wide.expanded.position, 'static', `${dir}: a wide frame keeps the sidebar beside the page`);
+      assert.equal(wide.expanded.drawer, false, `${dir}: a wide frame has no drawer`);
+      assert.ok(wide.expanded.main.width < wide.rail.main.width, `${dir}: beside the page, the expanded sidebar takes its room`);
+      assert.equal(wide.afterLink, true, `${dir}: choosing a link keeps a sidebar beside the page open`);
+      assert.deepEqual(wide.afterEscape, {expanded: true, focus: false}, `${dir}: Escape leaves a sidebar beside the page alone`);
+    }
+  });
+
   it("marks the current page and its section, and mirrors the toggle in RTL", async () => {
     const result = await evaluate(`
       const cs = (id) => getComputedStyle(document.getElementById(id));

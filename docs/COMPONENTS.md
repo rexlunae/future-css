@@ -1580,9 +1580,18 @@ The frame is the containing block of what is positioned inside it (`position:
 relative`), so a visually hidden label far down a scrolled body is clipped with the
 frame and cannot make the window scroll.
 
-In a narrow window the frame gives way in a fixed order. The main column keeps a
-usable width (`--fc-app-main-min`, 12rem, and never more than 70% of the frame), so
-an expanded sidebar takes what is left instead of covering the page. A page header
+In a narrow window the frame gives way in a fixed order. Below 36rem of room, the
+frame's own sidebar (the `fc-nav` directly in `.fc-app`) keeps its rail's place and,
+expanded, lies over the page as a drawer instead of squeezing it, at most 85% of the
+frame. Put a `.fc-app__scrim` (`aria-hidden="true"`) just before the sidebar: it
+covers the page while the drawer is open, and clicking it should collapse the
+sidebar. The `nav` binding does that, and also closes the drawer when a link in it is
+chosen or on Escape, returning focus to the toggle. The scrim is laid out, though
+invisible, throughout a narrow frame and is `display: none` otherwise, which is how a
+script asks whether an expanded sidebar would be a drawer (`FutureCssNav.drawer`).
+Where the sidebar has no toggle, it stays beside the page. Beside a sidebar, the main
+column keeps a usable width (`--fc-app-main-min`, 12rem, and never more than 70% of
+the frame). A page header
 that cannot fit its heading (`--fc-page-heading-min`, 12rem) beside the navigation
 and the actions wraps them onto rows of their own, so the title never shrinks to
 nothing. Inside the heading the title keeps a few words' room (`--fc-page-title-min`,
@@ -1600,10 +1609,11 @@ with the full text whenever the name comes from data. Name the page with
 `aria-labelledby` pointing at its title, and each pane with its own title or an
 `aria-label`. Give a scrolling `.fc-page__body` `tabindex="0"`, so the keyboard can
 scroll a page whose content holds nothing focusable; a pane body that can scroll and
-holds only text needs the same. The frame has no binding and no motion.
+holds only text needs the same. The frame has no binding of its own and no motion.
 
 ```html
 <div class="fc-app">
+  <div class="fc-app__scrim" aria-hidden="true"></div>
   <nav class="fc-nav" aria-label="Main">…</nav>
   <div class="fc-app__main">
     <main class="fc-app__view">

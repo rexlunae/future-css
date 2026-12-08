@@ -20,7 +20,7 @@
  *             </div>
  *             <div class="fc-page__actions">…</div>
  *           </header>
- *           <div class="fc-page__body">
+ *           <div class="fc-page__body" tabindex="0">
  *             <div class="fc-page__content">
  *               <p class="fc-page__lead">What this page is for.</p>
  *               …
@@ -33,7 +33,9 @@
  *
  * `.fc-app` is the window: it is as tall as the viewport and never scrolls.
  * What scrolls is a page's body or a pane's body, so a title bar stays put
- * without `position: sticky` and two regions can scroll independently.
+ * without `position: sticky` and two regions can scroll independently. A page
+ * body takes `tabindex="0"` so the keyboard can scroll it when nothing inside
+ * takes focus; a filling body does not scroll and needs none.
  *
  * A page has ONE header. A view that needs a list to pick from or details of
  * what is open puts them in a `.fc-pane` beside the page (inside a split, or in

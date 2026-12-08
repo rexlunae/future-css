@@ -1558,7 +1558,9 @@ minimum height (`--fc-app-bar-size`), so their bottom edges form one line.
 The title is one line and elides. Set `data-fc-truncated="true"` and a `title`
 with the full text whenever the name comes from data. Name the page with
 `aria-labelledby` pointing at its title, and each pane with its own title or an
-`aria-label`. The frame has no binding and no motion.
+`aria-label`. Give a scrolling `.fc-page__body` `tabindex="0"`, so the keyboard can
+scroll a page whose content holds nothing focusable; a pane body that can scroll and
+holds only text needs the same. The frame has no binding and no motion.
 
 ```html
 <div class="fc-app">

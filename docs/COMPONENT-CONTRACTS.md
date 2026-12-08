@@ -848,7 +848,7 @@ The frame has no states of its own; the fixture shows its variants: accent and p
 
 ### Accessibility
 
-One `<main>` per document on the view. Name each page with `aria-labelledby` on its `<h1>` and each pane (`<aside>` or `<section>`) with its `<h2>` or an `aria-label`; the mark is decorative and `aria-hidden`. A page has one header, so a screen reader meets one heading per view rather than a stack of bars. Only bodies scroll: a scrolling body that holds no focusable control needs `tabindex="0"` to be reachable by keyboard. Forced colours keep the bars' and panes' borders.
+One `<main>` per document on the view. Name each page with `aria-labelledby` on its `<h1>` and each pane (`<aside>` or `<section>`) with its `<h2>` or an `aria-label`; the mark is decorative and `aria-hidden`. A page has one header, so a screen reader meets one heading per view rather than a stack of bars. Only bodies scroll: a page body takes `tabindex="0"` so the keyboard can scroll it, and a pane body that holds no focusable control needs the same. Forced colours keep the bars' and panes' borders.
 
 ### Internationalization
 

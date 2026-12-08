@@ -3449,6 +3449,50 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
     } finally { await send('Emulation.clearDeviceMetricsOverride'); }
   });
 
+  it("keeps a page title beside its detail, and readable when the column is too narrow for both", async () => {
+    await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+    await new Promise(r => setTimeout(r, 800));
+    for (const dir of ['ltr', 'rtl']) {
+      const result = await evaluate(`
+        document.documentElement.dir=${JSON.stringify(dir)};
+        const box=e=>{const b=e.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width};};
+        const host=document.createElement('div');
+        document.body.append(host);
+        const frame=(width,name)=>\`<div class="fc-app" style="--fc-app-block-size: 20rem; inline-size: \${width}">
+          <div class="fc-app__main"><section class="fc-page" aria-labelledby="t"><header class="fc-page__header">
+            <div class="fc-page__nav"><button class="fc-btn fc-btn--sm fc-btn--icon" type="button" aria-label="Back">&lt;</button></div>
+            <div class="fc-page__heading"><span class="fc-page__mark" aria-hidden="true">*</span>
+              <h1 class="fc-page__title" id="t">\${name}</h1>
+              <span class="fc-page__detail"><span class="fc-badge">Chat with Agent 206</span> <button class="fc-btn fc-btn--sm fc-btn--icon" type="button" aria-label="Rename">r</button></span></div>
+            <div class="fc-page__actions"><button class="fc-btn fc-btn--sm" type="button">Split view</button></div>
+          </header><div class="fc-page__body" tabindex="0">Body</div></section></div></div>\`;
+        const measure=(width,name)=>{
+          host.innerHTML=frame(width,name);
+          const main=host.querySelector('.fc-app__main'), title=host.querySelector('.fc-page__title'), detail=host.querySelector('.fc-page__detail'), actions=host.querySelector('.fc-page__actions');
+          return {main:box(main),title:box(title),detail:box(detail),actions:box(actions),text:title.scrollWidth};
+        };
+        const result={narrow:measure('12rem','Readable conversation'),wide:measure('60rem','Readable conversation'),long:measure('60rem','A conversation whose name is a whole sentence about what was asked and what came of it, and then some more of it')};
+        host.remove();
+        return result;
+      `);
+      const { narrow, wide, long } = result;
+      assert.ok(narrow.title.width >= 64, `${dir}: the title keeps a few words' room in a narrow column, got ${narrow.title.width}`);
+      assert.ok(narrow.detail.top >= narrow.title.bottom - 1, `${dir}: the detail goes under a title it has no room beside`);
+      for (const part of [narrow.title, narrow.detail, narrow.actions]) {
+        assert.ok(part.left >= narrow.main.left - .5 && part.right <= narrow.main.right + .5, `${dir}: the bar's parts stay inside a narrow column: ${JSON.stringify(part)} in ${JSON.stringify(narrow.main)}`);
+      }
+      // With room, the title is as long as its text and the detail follows it on the same row.
+      assert.ok(wide.title.width >= wide.text - 1, `${dir}: a title with room shows all of its text`);
+      assert.ok(wide.detail.top < wide.title.bottom && wide.detail.bottom > wide.title.top, `${dir}: the detail is beside the title`);
+      const between = dir === 'rtl' ? wide.title.left - wide.detail.right : wide.detail.left - wide.title.right;
+      assert.ok(between >= 0 && between <= 16, `${dir}: the detail follows the title, ${between}px after it`);
+      // A name longer than the bar is cut on its one row; the detail stays beside it.
+      assert.ok(long.title.width < long.text, `${dir}: a long title is cut, not wrapped`);
+      assert.ok(long.detail.top < long.title.bottom && long.detail.bottom > long.title.top, `${dir}: the detail stays beside a long title`);
+      assert.ok(long.actions.top < long.title.bottom, `${dir}: the bar stays one row for a long title`);
+    }
+  });
+
   it("lays the columns of a narrow frame across the top, by the frame's own width", async () => {
     await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
     await new Promise(r => setTimeout(r, 800));

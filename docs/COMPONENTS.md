@@ -1560,7 +1560,8 @@ usable width (`--fc-app-main-min`, 12rem, and never more than 70% of the frame),
 an expanded sidebar takes what is left instead of covering the page. A page header
 that cannot fit its heading (`--fc-page-heading-min`, 12rem) beside the navigation
 and the actions wraps them onto rows of their own, so the title never shrinks to
-nothing. A pane body narrowed by a splitter reduces its padding and breaks words, so
+nothing. Inside the heading the title keeps a few words' room (`--fc-page-title-min`,
+5rem): a detail that does not fit beside that goes under it. A pane body narrowed by a splitter reduces its padding and breaks words, so
 it never scrolls sideways. When `.fc-app` or the `.fc-app__main` around
 `.fc-app__columns` is narrower than 36rem, the columns stack: the navigation or
 `.fc-pane--fixed` lies across the top, at most 40% of the height and scrolling inside

@@ -152,11 +152,13 @@
   /*
    * The heading keeps room for its mark, some of the title and the detail. When
    * the row cannot give it that, it moves to a row of its own, and so do the
-   * actions after it, instead of the title being squeezed to nothing.
+   * actions after it, instead of the title being squeezed to nothing. In a
+   * column too narrow even for that, the detail goes under the title.
    */
   .fc-page__heading {
     display: flex;
     flex: 1 1 var(--fc-page-heading-min, 12rem);
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--fc-space-2);
     min-inline-size: min(var(--fc-page-heading-min, 12rem), 100%);
@@ -177,9 +179,15 @@
    * One line, so the bar keeps its height whatever the page is called. The
    * elision is declared, not silent: set `data-fc-truncated="true"` and a
    * `title` with the full text when the name can outgrow the bar.
+   *
+   * The title asks for a few words' room and grows to its own length and no
+   * further, so the detail stays beside it, and wraps under it only when the
+   * few words would not fit.
    */
   .fc-page__title {
+    flex: 1 1 var(--fc-page-title-min, 5rem);
     min-inline-size: 0;
+    max-inline-size: max-content;
     margin: 0;
     overflow: hidden;
     font-size: var(--fc-font-size-md);

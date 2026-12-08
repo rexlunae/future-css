@@ -3535,6 +3535,79 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
     } finally { await send('Emulation.clearDeviceMetricsOverride'); }
   });
 
+  it("keeps every step's marker apart and the current and failed steps' words at 320px in both directions, at 16px and 24px text", async () => {
+    try {
+      for (const width of [1280, 320]) {
+        await send('Emulation.setDeviceMetricsOverride', {width,height:900,deviceScaleFactor:1,mobile:false});
+        await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+        await new Promise(r => setTimeout(r, 800));
+        for (const [dir, font] of [['ltr', ''], ['rtl', ''], ['ltr', '24px'], ['rtl', '24px']]) {
+          const lists = await evaluate(`
+            document.documentElement.dir=${JSON.stringify(dir)};
+            document.documentElement.style.fontSize=${JSON.stringify(font)};
+            await new Promise(r=>setTimeout(r,300));
+            const box=e=>e.getBoundingClientRect();
+            return [...document.querySelectorAll('#fx-steps .fc-steps')].map(list=>{
+              const l=box(list);
+              const steps=[...list.querySelectorAll('.fc-steps__step')].map(step=>{
+                const marker=box(step.querySelector('.fc-steps__marker')), text=box(step.querySelector('.fc-steps__text'));
+                const anyCurrent=list.querySelector(':scope > [aria-current="step"]')!==null;
+                return {current:anyCurrent?step.getAttribute('aria-current')==='step':step.dataset.fcState==='error',
+                  marker:{left:marker.left,right:marker.right,top:marker.top,width:marker.width,inside:marker.left>=l.left-.5&&marker.right<=l.right+.5},
+                  text:text.width,
+                  shown:getComputedStyle(step.querySelector('.fc-steps__label')).display!=='none',
+                  numeral:getComputedStyle(step.querySelector('.fc-steps__marker'),'::before').content,
+                  line:step.nextElementSibling?getComputedStyle(step,'::after').backgroundColor:null,
+                  state:step.dataset.fcState??'upcoming'};
+              });
+              return {name:list.getAttribute('aria-label'),role:list.getAttribute('role'),vertical:list.classList.contains('fc-steps--vertical'),narrow:l.width<32*parseFloat(getComputedStyle(document.documentElement).fontSize),
+                overflow:list.scrollWidth-list.clientWidth,page:Math.max(0,...[list,...list.querySelectorAll('*')].map(e=>{const b=box(e);return Math.max(b.right-document.documentElement.clientWidth,-b.left);})),steps};
+            });
+          `);
+          assert.ok(lists.length >= 8, `${width}/${dir}: the steps fixture has its lists`);
+          assert.ok(lists.every(list => list.role === 'list'), `${width}/${dir}: every steps list keeps its list role`);
+          await evaluate(`document.documentElement.style.fontSize=''; return true;`);
+          for (const list of lists) {
+            const where = `${width}/${dir}${font ? '/' + font : ''}/${list.name}`;
+            assert.ok(list.overflow <= 0, `${where}: the row needs no sideways scrolling (${list.overflow}px)`);
+            assert.ok(list.page <= 0, `${where}: nothing in the row reaches past the page (${list.page}px)`);
+            for (const step of list.steps) {
+              assert.ok(step.marker.width >= 20 && step.marker.inside, `${where}: every marker is drawn inside the row`);
+              assert.ok(step.shown, `${where}: every label stays in the accessibility tree`);
+              const words = list.vertical || !list.narrow || step.current;
+              if (words) assert.ok(step.text >= 24, `${where}: a step keeps its words on screen (${step.text}px)`);
+              else assert.ok(step.text <= 2, `${where}: a narrow row hides the words of a step that is neither current nor failed, keeping its marker (${step.text}px)`);
+            }
+            if (!list.vertical) {
+              // Markers on one row stay apart; a row that cannot fit wraps instead.
+              const rows = new Map();
+              for (const marker of list.steps.map(step => step.marker)) {
+                const row = Math.round(marker.top);
+                rows.set(row, [...(rows.get(row) ?? []), marker]);
+              }
+              for (const row of rows.values()) {
+                const markers = [...row].sort((a, b) => a.left - b.left);
+                for (let i = 1; i < markers.length; i++) {
+                  assert.ok(markers[i].left >= markers[i - 1].right + 4, `${where}: markers stay apart (${markers[i - 1].right} to ${markers[i].left})`);
+                }
+              }
+              const [first, second] = list.steps.map(step => step.marker);
+              if (Math.round(first.top) === Math.round(second.top)) {
+                assert.ok(dir === 'ltr' ? first.right <= second.left : first.left >= second.right, `${where}: the steps run with the text direction`);
+              }
+            }
+            for (const step of list.steps.filter(step => step.state === 'complete')) {
+              assert.equal(step.numeral, '"\u2713"', `${where}: a finished step's marker is a check`);
+            }
+            const lines = list.steps.filter(step => step.line);
+            const done = lines.find(step => step.state === 'complete'), open = lines.find(step => step.state === 'upcoming' && !step.current);
+            if (done && open) assert.notEqual(done.line, open.line, `${where}: the line a finished step leaves is coloured`);
+          }
+        }
+      }
+    } finally { await send('Emulation.clearDeviceMetricsOverride'); }
+  });
+
   it("scrolls a fixed pane across the top as a whole, so its list shows and a short window reaches the end of it", async () => {
     try {
       await send('Emulation.setDeviceMetricsOverride', {width:320,height:600,deviceScaleFactor:1,mobile:false});

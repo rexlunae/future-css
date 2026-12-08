@@ -172,6 +172,7 @@ describe("bundle", { skip: hasBundle ? false : "run `npm run build` first" }, ()
       "fc-tabs",
       "fc-breadcrumb",
       "fc-pagination",
+      "fc-steps",
       "fc-spinner",
       "fc-shimmer-text",
       "fc-agent-status",

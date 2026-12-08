@@ -1,0 +1,292 @@
+/*!
+ * future-css -- steps
+ *
+ *   <ol class="fc-steps" role="list" aria-label="Connect a provider">
+ *     <li class="fc-steps__step" data-fc-state="complete">
+ *       <a class="fc-steps__body" href="?step=1">
+ *         <span class="fc-steps__marker" aria-hidden="true"></span>
+ *         <span class="fc-steps__text">
+ *           <span class="fc-steps__label"><span class="fc-u-visually-hidden">Completed: </span>Choose a provider</span>
+ *           <span class="fc-steps__hint">Anthropic</span>
+ *         </span>
+ *       </a>
+ *     </li>
+ *     <li class="fc-steps__step" aria-current="step">
+ *       <span class="fc-steps__body">
+ *         <span class="fc-steps__marker" aria-hidden="true"></span>
+ *         <span class="fc-steps__text"><span class="fc-steps__label">Sign in</span></span>
+ *       </span>
+ *     </li>
+ *     <li class="fc-steps__step">…</li>
+ *   </ol>
+ *
+ * Where someone is in a task that has an order: what is done, the step they
+ * are on, and what is left. An ordered list, because the order is the
+ * information; the number in each marker is the list's own counter, so
+ * inserting a step renumbers the rest. `role="list"` keeps the list a list in
+ * Safari, which drops the role of a list whose markers are removed.
+ *
+ * A step is upcoming until it says otherwise: `aria-current="step"` on the one
+ * being worked on, `data-fc-state="complete"` on those finished and
+ * `data-fc-state="error"` on one that needs attention. The marker is
+ * decorative, so a completed or failed step says so in visually hidden text
+ * inside its label. A step's body is a link or a button when the step can be
+ * returned to, and a span when it cannot.
+ *
+ * Every part reads a custom property the step sets for its state, so no part
+ * needs a descendant selector and a consumer can restyle a state by setting
+ * the same properties. Words follow the surface's contextual ink
+ * (--fc-content-fg, -muted, -danger), so steps stay readable on a feature card
+ * or an alert.
+ */
+
+@layer fc.components {
+  .fc-steps {
+    /* Narrow rows keep every marker and only the current step's words. */
+    container: fc-steps / inline-size;
+    counter-reset: fc-step;
+    display: flex;
+    /* A row that cannot fit every step at its narrowest (large text, a tight card) wraps. */
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--fc-space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fc-font-size-sm);
+  }
+
+  /*
+   * One under another, for a column beside the task or a task with many
+   * steps. Nothing is hidden when it is narrow: a column has room for words.
+   */
+  .fc-steps--vertical {
+    --fc-steps-step-flex: none;
+    --fc-steps-step-pad: var(--fc-space-4);
+    --fc-steps-line-display: none;
+    --fc-steps-rail-display: block;
+    --fc-steps-narrow-text-position: static;
+    --fc-steps-narrow-text-size: auto;
+    --fc-steps-narrow-text-clip: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .fc-steps__step {
+    counter-increment: fc-step;
+    position: relative;
+    display: flex;
+    flex: var(--fc-steps-step-flex, 1 1 var(--fc-steps-step-basis, auto));
+    /* Markers, lines and first lines of words share one row however the words wrap. */
+    align-items: flex-start;
+    gap: var(--fc-space-2);
+    /* Never narrower than its marker and the shortest line: words wrap, markers stay apart. */
+    min-inline-size: min-content;
+    padding-block-end: var(--fc-steps-step-pad, 0);
+  }
+
+  /* The last step leads nowhere: it takes the room of its words, and wraps them when short of room. */
+  .fc-steps__step:last-child {
+    flex: 0 1 auto;
+    padding-block-end: 0;
+  }
+
+  /*
+   * The line to the next step. It takes the colour of the step it leaves, so
+   * the finished part of the task reads as one stroke.
+   */
+  .fc-steps__step:not(:last-child)::after {
+    content: "";
+    display: var(--fc-steps-line-display, block);
+    /* In a tight row the lines give up their room before any words wrap. */
+    flex: 1 100 var(--fc-steps-line-basis, var(--fc-space-4));
+    min-inline-size: var(--fc-steps-line-min, var(--fc-space-2));
+    block-size: var(--fc-border-width-thick);
+    margin-block-start: calc(var(--fc-steps-marker-size, 1.75rem) / 2 - var(--fc-border-width-thick) / 2);
+    background-color: var(--fc-steps-line, var(--fc-color-border-default));
+    border-radius: var(--fc-radius-full);
+  }
+
+  /* In a column the line runs down from the marker to the next one. */
+  .fc-steps__step:not(:last-child)::before {
+    content: "";
+    display: var(--fc-steps-rail-display, none);
+    position: absolute;
+    inset-block: calc(var(--fc-steps-marker-size, 1.75rem) + var(--fc-space-1)) var(--fc-space-1);
+    inset-inline-start: calc(var(--fc-steps-marker-size, 1.75rem) / 2 - var(--fc-border-width-thick) / 2);
+    inline-size: var(--fc-border-width-thick);
+    background-color: var(--fc-steps-line, var(--fc-color-border-default));
+    border-radius: var(--fc-radius-full);
+  }
+
+  .fc-steps__step[data-fc-state="complete"] {
+    --fc-steps-marker-bg: var(--fc-color-success-bg-subtle);
+    --fc-steps-marker-fg: var(--fc-color-success-text);
+    --fc-steps-marker-border: var(--fc-color-success-border);
+    --fc-steps-marker-content: "\2713";
+    --fc-steps-line: var(--fc-color-success-border);
+    --fc-steps-label-fg: var(--fc-content-fg, var(--fc-color-text-default));
+  }
+
+  .fc-steps__step[data-fc-state="error"] {
+    --fc-steps-marker-bg: var(--fc-color-danger-bg-subtle);
+    --fc-steps-marker-fg: var(--fc-color-danger-text);
+    --fc-steps-marker-border: var(--fc-color-danger-border);
+    --fc-steps-marker-content: "!";
+    --fc-steps-label-fg: var(--fc-content-danger, var(--fc-color-danger-text));
+  }
+
+  /* After the states: a finished step that is open again is the current one. */
+  .fc-steps__step[aria-current="step"] {
+    --fc-steps-marker-bg: var(--fc-color-accent-bg);
+    --fc-steps-marker-fg: var(--fc-color-text-on-accent);
+    --fc-steps-marker-border: var(--fc-color-accent-bg);
+    --fc-steps-label-fg: var(--fc-content-fg, var(--fc-color-text-default));
+    --fc-steps-label-weight: var(--fc-font-weight-semibold);
+  }
+
+  /* ---- Body: a link, a button or a span -------------------------------- */
+
+  .fc-steps__body {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--fc-space-2);
+    min-inline-size: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--fc-radius-md);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+  }
+
+  .fc-steps__body:any-link,
+  .fc-steps__body:enabled {
+    cursor: pointer;
+  }
+
+  .fc-steps__body:any-link:hover,
+  .fc-steps__body:enabled:hover {
+    --fc-steps-label-decoration: underline;
+  }
+
+  .fc-steps__body:disabled,
+  .fc-steps__body[aria-disabled="true"] {
+    --fc-steps-label-fg: var(--fc-color-disabled-fg);
+    cursor: not-allowed;
+  }
+
+  /* ---- Marker ---------------------------------------------------------- */
+
+  .fc-steps__marker {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--fc-steps-marker-size, 1.75rem);
+    block-size: var(--fc-steps-marker-size, 1.75rem);
+    background-color: var(--fc-steps-marker-bg, transparent);
+    color: var(--fc-steps-marker-fg, var(--fc-content-muted, var(--fc-color-text-muted)));
+    border: var(--fc-border-width-thin) solid var(--fc-steps-marker-border, var(--fc-color-border-strong));
+    border-radius: var(--fc-radius-full);
+    font-size: var(--fc-font-size-xs);
+    font-weight: var(--fc-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  /* The step's number, until its state has a sign of its own. */
+  .fc-steps__marker::before {
+    content: var(--fc-steps-marker-content, counter(fc-step));
+  }
+
+  /* ---- Words ----------------------------------------------------------- */
+
+  .fc-steps__text {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    /* The label's first line sits level with the middle of the marker. */
+    padding-block-start: max(0rem, calc((var(--fc-steps-marker-size, 1.75rem) - 1lh) / 2));
+    position: var(--fc-steps-text-position, static);
+    inline-size: var(--fc-steps-text-size, auto);
+    block-size: var(--fc-steps-text-size, auto);
+    overflow: hidden;
+    clip-path: var(--fc-steps-text-clip, none);
+  }
+
+  .fc-steps__label {
+    color: var(--fc-steps-label-fg, var(--fc-content-muted, var(--fc-color-text-muted)));
+    font-weight: var(--fc-steps-label-weight, var(--fc-font-weight-medium));
+    text-decoration: var(--fc-steps-label-decoration, none);
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+
+  /* What was chosen in a finished step, or what an upcoming one asks for. */
+  .fc-steps__hint {
+    color: var(--fc-content-muted, var(--fc-color-text-muted));
+    font-size: var(--fc-font-size-xs);
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * A narrow row: every marker stays, and only the current step keeps its
+   * words on screen; in a row with no current step, a step that needs
+   * attention keeps them instead. The others keep their words as their
+   * accessible name.
+   */
+  @container fc-steps (inline-size < 32rem) {
+    /* Lines may vanish before words do; the gaps still keep markers apart. */
+    /* Steps start from nothing, so a row wraps only when their narrowest cannot fit. */
+    .fc-steps__step {
+      --fc-steps-step-basis: 0%;
+      --fc-steps-line-basis: var(--fc-space-2);
+      --fc-steps-line-min: 0;
+      --fc-steps-marker-size: var(--fc-space-6);
+    }
+
+    /* The step that keeps its words keeps room for a short line of them: the row wraps first. */
+    .fc-steps:has(> [aria-current="step"]) > .fc-steps__step[aria-current="step"],
+    .fc-steps:not(:has(> [aria-current="step"])) > .fc-steps__step[data-fc-state="error"] {
+      min-inline-size: min(100%, calc(var(--fc-steps-marker-size, 1.75rem) + var(--fc-space-2) + var(--fc-steps-words-min, 5rem)));
+    }
+
+    .fc-steps:has(> [aria-current="step"]) > .fc-steps__step:not([aria-current="step"]),
+    .fc-steps:not(:has(> [aria-current="step"])) > .fc-steps__step:not([data-fc-state="error"]) {
+      --fc-steps-text-position: var(--fc-steps-narrow-text-position, absolute);
+      --fc-steps-text-size: var(--fc-steps-narrow-text-size, var(--fc-space-px));
+      --fc-steps-text-clip: var(--fc-steps-narrow-text-clip, inset(50%));
+    }
+  }
+
+  /*
+   * Forced colours drop backgrounds, so each state keeps a border and a sign:
+   * the current step is filled with Highlight, and the lines are CanvasText.
+   */
+  @media (forced-colors: active) {
+    .fc-steps__marker {
+      border-color: CanvasText;
+    }
+
+    .fc-steps__step[aria-current="step"] {
+      --fc-steps-marker-bg: Highlight;
+      --fc-steps-marker-fg: HighlightText;
+      --fc-steps-marker-border: Highlight;
+    }
+
+    .fc-steps__step:not(:last-child)::after,
+    .fc-steps__step:not(:last-child)::before {
+      background-color: CanvasText;
+    }
+
+    .fc-steps__body:disabled,
+    .fc-steps__body[aria-disabled="true"] {
+      --fc-steps-label-fg: GrayText;
+    }
+  }
+}

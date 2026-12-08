@@ -75,6 +75,12 @@
     --fc-nav-label-wrap: nowrap;
   }
 
+  /* Shorter rows and closer sections, for an app with many destinations. */
+  .fc-nav--compact {
+    --fc-nav-row-size: var(--fc-space-8);
+    gap: var(--fc-space-3);
+  }
+
   .fc-nav__header {
     display: flex;
     align-items: center;
@@ -238,7 +244,7 @@
     display: flex;
     align-items: center;
     gap: var(--fc-space-2);
-    min-block-size: var(--fc-size-target-comfortable);
+    min-block-size: var(--fc-nav-row-size, var(--fc-size-target-comfortable));
     padding-block: var(--fc-space-1);
     padding-inline: var(--fc-space-2);
     color: var(--fc-color-text-muted);

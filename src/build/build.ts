@@ -89,6 +89,7 @@ const BUNDLE_ORDER: ReadonlyArray<readonly [source: string, publishedAs: string]
   ["components/description-list.css", "components/description-list.css"],
   ["components/nav.css", "components/nav.css"],
   ["components/masthead.css", "components/masthead.css"],
+  ["components/app.css", "components/app.css"],
   ["components/control-group.css", "components/control-group.css"],
   ["components/button-group.css", "components/button-group.css"],
   ["components/segmented.css", "components/segmented.css"],

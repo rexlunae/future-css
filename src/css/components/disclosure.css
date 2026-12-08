@@ -6,7 +6,8 @@
  * match), and work with JavaScript off.
  *
  *   <details class="fc-disclosure" name="faq">
- *     <summary class="fc-disclosure__summary">What does it cost?</summary>
+ *     <summary class="fc-disclosure__summary">What does it cost?
+ *       <span class="fc-disclosure__hint">From $0</span></summary>
  *     <div class="fc-disclosure__content">…</div>
  *   </details>
  *
@@ -87,6 +88,18 @@
 
   .fc-disclosure[open]::details-content {
     block-size: auto;
+  }
+
+  /*
+   * A few words in the summary on what is inside, so a closed section still
+   * answers the common question. It sits at the end, beside the chevron.
+   */
+  .fc-disclosure__hint {
+    margin-inline-start: auto;
+    color: var(--fc-content-muted, var(--fc-color-text-muted));
+    font-size: var(--fc-font-size-sm);
+    font-weight: var(--fc-font-weight-regular);
+    text-align: end;
   }
 
   .fc-disclosure__content {

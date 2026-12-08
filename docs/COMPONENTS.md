@@ -1044,7 +1044,8 @@ is an anchor with no `href` and `aria-disabled`. Arrows are generated and mirror
 `nav.css` plus the `nav` binding (`FutureCssNav`, `bindNavs`). The app's primary
 navigation: links in a column, optionally grouped, that can collapse to an icon rail.
 `.fc-sidebar` is the two-column *layout* primitive; this is `.fc-nav`. `.fc-nav--compact`
-shortens the rows (`--fc-nav-row-size`) for an application with many destinations.
+shortens the rows (`--fc-nav-row-size`, 1.75rem) and the gaps between groups, for an
+application with many destinations.
 
 ```html
 <nav class="fc-nav" id="app-nav" aria-label="Main">
@@ -1881,6 +1882,21 @@ stretched action and stay clickable. Supporting text clamps at two lines; when i
 set `data-fc-truncated="true"` and keep the full text reachable. No binding: a list of
 links or buttons is already keyboard-operable, and a list that needs arrow-key focus is a
 listbox (`fc-select`) or a menu.
+
+`.fc-list--dense` makes every row one short line of small text, for a list beside other
+content that should show many entries at once, such as the conversations of a chat app.
+Rows stay at least `--fc-space-8` tall. A headline longer than its row ends in an
+ellipsis, and any headline can be cut (a narrow pane, enlarged text), so every dense
+headline carries its full text in `title`: on a linked or button row that is the action,
+so the pointer finds the title anywhere on the row. With keyboard focus, which shows no
+title, the row grows to show its headline whole. `data-fc-truncated="true"` says a
+headline is cut right now, so it follows measurement, not markup: the `list` binding
+(`bindDenseLists(root)`, from `future-css/list`) sets it while a headline's text is cut
+and clears it when the text fits, as the width, the text size and focus change. Its text takes the width the row gives it rather than widening the
+list, so a dense list needs a container with a width of its own, such as a pane. A
+leading icon that
+stands for a state is decorative, so say the state in words too: visually hidden text
+inside the action, after the headline, makes it part of the row's name.
 
 ## Divider
 

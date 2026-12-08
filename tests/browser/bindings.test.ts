@@ -285,11 +285,12 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
         import('/src/js/carousel.js'),
         import('/src/js/datepicker.js'),
         import('/src/js/splitter.js'),
-      ]).then(([e, m, g, w, h, d, s, c, k, it, tb, ts, tt, tl, nv, sl, tr, cr, dp, sp]) => {
+        import('/src/js/list.js'),
+      ]).then(([e, m, g, w, h, d, s, c, k, it, tb, ts, tt, tl, nv, sl, tr, cr, dp, sp, li]) => {
         globalThis.E = e; globalThis.M = m; globalThis.G = g; globalThis.W = w;
         globalThis.H = h; globalThis.D = d; globalThis.S = s;
         globalThis.C = c; globalThis.K = k; globalThis.IT = it;
-        globalThis.TB = tb; globalThis.TS = ts; globalThis.TT = tt; globalThis.TL = tl; globalThis.NV = nv; globalThis.SL = sl; globalThis.TR = tr; globalThis.CR = cr; globalThis.DP = dp; globalThis.SP = sp;
+        globalThis.TB = tb; globalThis.TS = ts; globalThis.TT = tt; globalThis.TL = tl; globalThis.NV = nv; globalThis.SL = sl; globalThis.TR = tr; globalThis.CR = cr; globalThis.DP = dp; globalThis.SP = sp; globalThis.LI = li;
         return 'ok';
       })
     `);
@@ -315,13 +316,13 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
         typeof S.FutureCssSelect, typeof C.FutureCssComposer,
         typeof K.FutureCssContextStrip, typeof IT.FutureCssGitSurface,
         typeof TB.FutureCssTabs, typeof TS.FutureCssToaster, typeof TT.bindTooltips,
-        typeof TL.FutureCssTable, typeof NV.FutureCssNav,
+        typeof TL.FutureCssTable, typeof NV.FutureCssNav, typeof LI.bindDenseLists,
       ]`,
     );
     assert.deepEqual(names, [
       "function", "function", "function", "function", "function", "function",
       "function", "function", "function", "function",
-      "function", "function", "function", "function", "function",
+      "function", "function", "function", "function", "function", "function",
     ]);
   });
   // ---------------------------------------------------------------- editor
@@ -3390,6 +3391,91 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
         }
       }
     } finally {await send('Emulation.clearDeviceMetricsOverride');}
+  });
+
+  it("keeps a code block in prose on its own surface, with its own padding", async () => {
+    await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+    await new Promise(r => setTimeout(r, 800));
+    const result = await evaluate(`
+      const host=document.createElement('div'); host.className='fc-prose';
+      host.innerHTML='<p>Run <code>cargo test</code>.</p><div class="fc-code"><code class="fc-code__source">fn main() {}</code></div>';
+      document.body.append(host);
+      const inline=getComputedStyle(host.querySelector('p code'));
+      const source=getComputedStyle(host.querySelector('.fc-code__source'));
+      const block=getComputedStyle(host.querySelector('.fc-code'));
+      const out={inline:inline.backgroundColor, source:source.backgroundColor, block:block.backgroundColor,
+        pad:source.paddingInlineStart, radius:source.borderTopLeftRadius};
+      host.remove(); return out;
+    `);
+    assert.notEqual(result.inline, 'rgba(0, 0, 0, 0)', 'inline code keeps its pill');
+    assert.equal(result.source, 'rgba(0, 0, 0, 0)', 'the block source paints nothing over the code surface');
+    assert.notEqual(result.block, 'rgba(0, 0, 0, 0)');
+    assert.equal(result.pad, '16px', 'the block keeps its own padding');
+    assert.equal(result.radius, '0px');
+  });
+
+  it("declares a dense headline cut by a single pixel, and not one that just fits", async () => {
+    await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+    await new Promise(r => setTimeout(r, 800));
+    await loadBindings();
+    const result = await evaluate(`
+      const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const host=document.createElement('div');
+      host.innerHTML='<ul class="fc-list fc-list--dense"><li class="fc-list__item"><span class="fc-list__content"><a class="fc-list__action fc-list__headline" href="#x" title="Release notes for the spring update">Release notes for the spring update</a></span></li></ul>';
+      document.body.append(host);
+      const headline=host.querySelector('.fc-list__headline');
+      // The text's natural width, measured apart from the binding: an unconstrained copy.
+      const probe=headline.cloneNode(true); probe.style.position='absolute'; probe.style.inlineSize='max-content';
+      headline.parentElement.append(probe); const natural=probe.getBoundingClientRect().width; probe.remove();
+      const stop=LI.bindDenseLists(host);
+      const at=async(width)=>{headline.style.inlineSize=width+'px'; await frame(); return headline.dataset.fcTruncated ?? null;};
+      const out={natural, short1:await at(Math.ceil(natural)-1), shortHalf:await at(natural-0.5), fits:await at(Math.ceil(natural)+1)};
+      stop(); host.remove(); return out;
+    `);
+    assert.ok(result.natural > 50, `measured the text: ${result.natural}px`);
+    assert.equal(result.short1, 'true', 'a pixel too narrow is cut and declared');
+    assert.equal(result.shortHalf, 'true', 'half a pixel too narrow is cut and declared');
+    assert.equal(result.fits, null, 'a box the text fits in declares nothing');
+  });
+
+  it("shows a cut dense headline whole when the keyboard focuses its row", async () => {
+    // Focus events reach the binding only with focus emulation (see emulateFocus).
+    await emulateFocus(true);
+    try {
+      await send('Emulation.setDeviceMetricsOverride', {width:320,height:900,deviceScaleFactor:1,mobile:false});
+      await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+      await new Promise(r => setTimeout(r, 800));
+      const measure = `
+        const link=document.querySelectorAll('.fc-list--dense .fc-list__action')[1];
+        const row=link.closest('.fc-list__item');
+        return {focused:document.activeElement===link, cut:link.scrollWidth>link.clientWidth+1,
+          contained:link.getBoundingClientRect().bottom<=row.getBoundingClientRect().bottom+.5,
+          height:row.getBoundingClientRect().height, title:link.title, declared:link.dataset.fcTruncated,
+          untitled:[...document.querySelectorAll('.fc-list--dense .fc-list__headline')].filter(h=>!h.title).length,
+          misdeclared:[...document.querySelectorAll('.fc-list--dense .fc-list__headline')].filter(h=>(h.scrollWidth>h.clientWidth+1)!==(h.dataset.fcTruncated==='true')).length,
+          overflow:document.documentElement.scrollWidth>innerWidth};
+      `;
+      // The first row takes focus, then a real Tab moves it to the cut one.
+      await evaluate(`document.querySelector('.fc-list--dense .fc-list__action').focus(); return true;`);
+      const before = await evaluate(measure);
+      assert.equal(before.cut, true, 'the long headline is cut at 320px');
+      assert.equal(before.title.startsWith('A conversation whose title'), true);
+      assert.equal(before.declared, 'true', 'the cut headline says so');
+      assert.equal(before.untitled, 0, 'every dense headline keeps its full text in its title');
+      assert.equal(before.misdeclared, 0, 'only a cut headline is declared truncated');
+      for (const type of ['keyDown', 'keyUp']) {
+        await send('Input.dispatchKeyEvent', {type, key:'Tab', code:'Tab', windowsVirtualKeyCode:9});
+      }
+      await new Promise(r => setTimeout(r, 200));
+      const after = await evaluate(measure);
+      assert.equal(after.focused, true, 'Tab reached the cut row');
+      assert.equal(after.cut, false, 'the focused row shows its headline whole');
+      assert.equal(after.contained, true, 'the row grows to hold it');
+      assert.ok(after.height > before.height, `row ${before.height}px -> ${after.height}px`);
+      assert.equal(after.declared, undefined, 'a headline shown whole is no longer declared cut');
+      assert.equal(after.misdeclared, 0);
+      assert.equal(after.overflow, false);
+    } finally {await send('Emulation.clearDeviceMetricsOverride'); await emulateFocus(false);}
   });
 
   it("keeps the application frame usable at 320px in both directions", async () => {

@@ -83,8 +83,8 @@
 
   /* Shorter rows and closer sections, for an app with many destinations. */
   .fc-nav--compact {
-    --fc-nav-row-size: var(--fc-space-8);
-    gap: var(--fc-space-3);
+    --fc-nav-row-size: 1.75rem;
+    gap: var(--fc-space-2);
   }
 
   .fc-nav__header {

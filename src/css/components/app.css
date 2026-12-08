@@ -226,6 +226,8 @@
 
   .fc-pane {
     display: flex;
+    /* Under banners in a filling page body, or beside a fixed pane, it takes what is left. */
+    flex: 1 1 0;
     flex-direction: column;
     min-inline-size: 0;
     min-block-size: 0;

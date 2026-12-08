@@ -327,9 +327,9 @@ tabs, breadcrumb, pagination, spinners (ring, arc, typing dots, pulse, stream ba
 disclosure, navigation sidebar, data table with sorting, description list, and splitter (split panes and resizable edges). The AI-chat set: chat surface (with message actions), agent status row, reasoning trace,
 citations and sources, suggested prompts, tool call / step trace, rich text editor,
 context menu, data grid, embedded browser chrome, terminal, code block, diff viewer,
-select/listbox, chat composer, context strip, git surface, and theme picker. Twenty ship browser
+select/listbox, chat composer, context strip, git surface, and theme picker. Twenty-one ship browser
 bindings -- editor, menu, grid, webview, select, composer, context strip, git surface,
-tabs, toast, tooltip, table, nav, slider, toolbar, carousel, date picker, splitter, theme picker, and multiselect -- exercised by tests in a real headless Chrome. Overlays lean
+tabs, toast, tooltip, table, nav, slider, toolbar, carousel, date picker, splitter, theme picker, multiselect, and dense list -- exercised by tests in a real headless Chrome. Overlays lean
 on the platform (`<dialog>`, the popover API, `<details>`, `@starting-style`) and need
 no script. Syntax highlighting, Markdown, line diffing and ANSI parsing ship as JS
 modules (`highlight`, `diff`, `markdown`, `ansi`); all but Markdown have Rust crates

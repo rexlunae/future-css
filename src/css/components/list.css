@@ -20,10 +20,12 @@
  *
  * `fc-list--dense` makes every row one short line of small text: a headline
  * longer than the row ends in an ellipsis. Any headline can be cut (a narrow
- * pane, enlarged text), so declare it on every dense headline:
- * `data-fc-truncated="true"` and the full text in its `title`. On a linked or
- * button row that is the action itself, which the pointer is over wherever it
- * is in the row; with keyboard focus the row shows its headline whole.
+ * pane, enlarged text), so every dense headline carries its full text in
+ * `title`; on a linked or button row that is the action itself, which the
+ * pointer is over wherever it is in the row. With keyboard focus the row shows
+ * its headline whole. `data-fc-truncated="true"` says a headline is cut right
+ * now, so it follows measurement: the `list` binding (`bindDenseLists`) sets
+ * and clears it as the width, the text size and focus change.
  *
  * Three kinds of row, from the same parts:
  *   - Static: no action. Text only.

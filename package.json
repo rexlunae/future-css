@@ -50,6 +50,7 @@
     "./splitter": "./src/js/splitter.ts",
     "./toolbar": "./src/js/toolbar.ts",
     "./carousel": "./src/js/carousel.ts",
+    "./list": "./src/js/list.ts",
     "./datepicker": "./src/js/datepicker.ts",
     "./type": "./dist/type.css",
     "./themes": "./dist/themes.css",

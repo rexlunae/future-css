@@ -146,8 +146,11 @@
     text-decoration: line-through;
   }
 
-  /* Inline code, distinguished from a code *block* by size and padding. */
-  .fc-prose :is(code):not(pre code) {
+  /*
+   * Inline code, distinguished from a code *block* by size and padding. A code
+   * component's source is a block of its own, so the pill does not reach it.
+   */
+  .fc-prose :is(code):not(pre code, .fc-code__source) {
     font-family: var(--fc-font-family-mono);
     font-size: 0.9375em;
     padding-inline: 0.25em;

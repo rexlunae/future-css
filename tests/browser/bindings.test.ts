@@ -5042,6 +5042,104 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
     assert.equal(result.foreign, "other", "destroy never removes another binding's marker");
   });
 
+  it("lays an expanded sidebar over a narrow frame as a drawer once bound, which a link, Escape, leaving focus or the scrim closes", async () => {
+    await loadBindings();
+    // Focus events fire only in a focused page.
+    await emulateFocus(true);
+    try { for (const dir of ['ltr', 'rtl']) {
+      const result = await evaluate(`
+        document.documentElement.dir=${JSON.stringify(dir)};
+        const box=e=>{const b=e.getBoundingClientRect();return {left:b.left,right:b.right,width:b.width,height:b.height};};
+        const settle=root=>Promise.all(root.getAnimations({subtree:true}).map(a=>a.finished));
+        const host=document.createElement('div');
+        document.body.append(host);
+        const run=async width=>{
+          host.innerHTML=\`<div class="fc-app" style="--fc-app-block-size: 24rem; inline-size: \${width}">
+            <nav class="fc-nav fc-nav--compact" aria-label="Main"><div class="fc-nav__header"><span class="fc-nav__title">Workspace</span>
+              <button class="fc-nav__toggle" type="button" aria-label="Sidebar" aria-expanded="false"></button></div>
+              <ul class="fc-nav__list"><li><a class="fc-nav__link" href="#drawer"><span class="fc-nav__label">Projects</span></a></li>
+                <li><a class="fc-nav__link" href="#drawer"><span class="fc-nav__label">Activity</span></a></li></ul></nav>
+            <div class="fc-app__main"><section class="fc-page" aria-labelledby="dt"><header class="fc-page__header"><div class="fc-page__heading"><h1 class="fc-page__title" id="dt">Projects</h1></div></header><div class="fc-page__body" tabindex="0">Body</div></section></div>
+          </div>\`;
+          const frame=host.querySelector('.fc-app'), nav=host.querySelector('.fc-nav'), main=host.querySelector('.fc-app__main');
+          const toggle=host.querySelector('.fc-nav__toggle'), link=host.querySelector('.fc-nav__link');
+          const action=host.querySelector('.fc-page__body');
+          // Unbound, there is no scrim: an expanded sidebar stays beside the page,
+          // where nothing is left covered that only a script could uncover.
+          toggle.setAttribute('aria-expanded','true');
+          await settle(nav);
+          const unbound={position:getComputedStyle(nav).position,scrims:frame.querySelectorAll('.fc-app__scrim').length};
+          toggle.setAttribute('aria-expanded','false');
+          await settle(nav);
+          const binding=new NV.FutureCssNav(nav);
+          const scrim=frame.querySelector(':scope > .fc-app__scrim');
+          const added={before:scrim?.nextElementSibling===nav,hidden:scrim?.getAttribute('aria-hidden')};
+          const read=()=>({nav:box(nav),main:box(main),frame:box(frame),position:getComputedStyle(nav).position,
+            scrim:getComputedStyle(scrim).visibility,scrimShown:getComputedStyle(scrim).display!=='none',drawer:binding.drawer});
+          await settle(nav);
+          const rail=read();
+          const open=async()=>{binding.setExpanded(true);await settle(nav);};
+          await open();
+          const expanded=read();
+          // Whatever is at the middle of the page while the drawer is open.
+          frame.scrollIntoView({block:'start'});
+          const seen=box(main), top=frame.getBoundingClientRect().top;
+          // At the far end of the page from the drawer.
+          const far=${JSON.stringify(dir)}==='rtl'?seen.left+8:seen.right-8;
+          const covering=document.elementFromPoint(far,top+150);
+          const hit=covering===scrim?'scrim':nav.contains(covering)?'nav':covering?'page':'nothing';
+          link.addEventListener('click',e=>e.preventDefault(),{once:true});
+          link.click();
+          const afterLink=binding.expanded;
+          await open();
+          link.focus();
+          link.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+          const afterEscape={expanded:binding.expanded,focus:document.activeElement===toggle};
+          await open();
+          scrim.click();
+          const afterScrim=binding.expanded;
+          // Focus moving out of the drawer, as Tab from its last link does, closes it.
+          await open();
+          link.focus();
+          action.focus();
+          const afterLeave={expanded:binding.expanded,focus:document.activeElement===action};
+          binding.destroy();
+          const removed=frame.querySelectorAll('.fc-app__scrim').length;
+          return {unbound,added,rail,expanded,hit,afterLink,afterEscape,afterScrim,afterLeave,removed};
+        };
+        const narrow=await run('20rem'), wide=await run('60rem');
+        host.remove();
+        document.documentElement.dir='ltr';
+        return {narrow,wide};
+      `);
+      const {narrow, wide} = result;
+      assert.deepEqual(narrow.unbound, {position: 'static', scrims: 0}, `${dir}: without the binding the sidebar stays beside the page`);
+      assert.deepEqual(narrow.added, {before: true, hidden: 'true'}, `${dir}: the binding adds the scrim just before the sidebar`);
+      assert.equal(narrow.removed, 0, `${dir}: destroy removes the scrim the binding added`);
+      assert.deepEqual(narrow.afterLeave, {expanded: false, focus: true}, `${dir}: focus leaving the drawer closes it`);
+      assert.equal(narrow.rail.scrimShown, true, `${dir}: a narrow frame lays out its scrim`);
+      assert.equal(narrow.rail.scrim, 'hidden', `${dir}: the scrim is invisible beside a rail`);
+      assert.equal(narrow.expanded.position, 'absolute', `${dir}: the expanded sidebar lies over the page`);
+      assert.equal(narrow.expanded.drawer, true, `${dir}: the binding knows it is a drawer`);
+      assert.equal(narrow.expanded.scrim, 'visible', `${dir}: the scrim covers the page while the drawer is open`);
+      assert.ok(Math.abs(narrow.expanded.main.width - narrow.rail.main.width) < 1 && Math.abs(narrow.expanded.main.left - narrow.rail.main.left) < 1,
+        `${dir}: the page keeps its place as the drawer opens, ${narrow.rail.main.left}/${narrow.rail.main.width} -> ${narrow.expanded.main.left}/${narrow.expanded.main.width}`);
+      assert.ok(narrow.expanded.nav.width > narrow.rail.nav.width * 2, `${dir}: the drawer shows the labels`);
+      assert.ok(narrow.expanded.nav.width <= narrow.expanded.frame.width * 0.85 + 1, `${dir}: the drawer leaves some of the page in sight`);
+      assert.equal(narrow.hit, 'scrim', `${dir}: the scrim, not the page, takes a click beside the drawer`);
+      assert.equal(narrow.afterLink, false, `${dir}: choosing a link closes the drawer`);
+      assert.deepEqual(narrow.afterEscape, {expanded: false, focus: true}, `${dir}: Escape closes the drawer and focus returns to the toggle`);
+      assert.equal(narrow.afterScrim, false, `${dir}: a click on the scrim closes the drawer`);
+      assert.equal(wide.rail.scrimShown, false, `${dir}: a wide frame has no scrim`);
+      assert.equal(wide.expanded.position, 'static', `${dir}: a wide frame keeps the sidebar beside the page`);
+      assert.equal(wide.expanded.drawer, false, `${dir}: a wide frame has no drawer`);
+      assert.ok(wide.expanded.main.width < wide.rail.main.width, `${dir}: beside the page, the expanded sidebar takes its room`);
+      assert.equal(wide.afterLink, true, `${dir}: choosing a link keeps a sidebar beside the page open`);
+      assert.deepEqual(wide.afterEscape, {expanded: true, focus: false}, `${dir}: Escape leaves a sidebar beside the page alone`);
+      assert.deepEqual(wide.afterLeave, {expanded: true, focus: true}, `${dir}: focus leaving a sidebar beside the page leaves it open`);
+    } } finally { await emulateFocus(false); }
+  });
+
   it("marks the current page and its section, and mirrors the toggle in RTL", async () => {
     const result = await evaluate(`
       const cs = (id) => getComputedStyle(document.getElementById(id));

@@ -13,6 +13,16 @@
  * collapsing would strand it on an invisible element, so focus moves to the
  * toggle first.
  *
+ * A sidebar directly in an `.fc-app` frame gets the frame's `.fc-app__scrim`,
+ * added just before it unless the page already has one, which opts the frame
+ * into a drawer: in a frame too narrow for it (see app.css), the expanded
+ * sidebar lies over the page. A drawer closes once a link in it is chosen, on
+ * Escape (focus returns to the toggle), when focus moves out of it, so no
+ * control behind the scrim is ever focused, and on a click on the scrim. The
+ * scrim being laid out is how the binding knows the frame is narrow, so the
+ * rule lives in one place, the stylesheet. Without the binding there is no
+ * scrim, so the expanded sidebar stays beside the page.
+ *
  * In the rail, each link's label becomes its `title`, so a mouse user can read
  * the name the icon stands for. An `fc-tooltip` cannot do this job: the sidebar
  * scrolls, and a scroll container clips an absolutely positioned bubble.
@@ -38,6 +48,10 @@ export class FutureCssNav {
   private readonly root: HTMLElement;
   private readonly toggle: HTMLElement | null;
   private readonly options: NavOptions;
+  /** The frame's scrim, when the sidebar is a frame's own. */
+  private readonly scrim: HTMLElement | null;
+  /** Whether this binding added the scrim, and so removes it on destroy. */
+  private readonly ownsScrim: boolean;
   private readonly onClick = () => {
     // aria-disabled keeps the toggle focusable, so it still receives clicks.
     if (this.toggle?.getAttribute("aria-disabled") === "true") return;
@@ -50,12 +64,26 @@ export class FutureCssNav {
     this.root = el;
     this.options = options;
     this.toggle = el.querySelector<HTMLElement>(".fc-nav__toggle");
+    const frame = el.parentElement?.classList.contains("fc-app") ? el.parentElement : null;
+    let scrim = frame?.querySelector<HTMLElement>(":scope > .fc-app__scrim") ?? null;
+    this.ownsScrim = frame !== null && scrim === null && this.toggle !== null;
+    if (this.ownsScrim) {
+      scrim = el.ownerDocument.createElement("div");
+      scrim.className = "fc-app__scrim";
+      scrim.setAttribute("aria-hidden", "true");
+      el.before(scrim);
+    }
+    this.scrim = this.toggle ? scrim : null;
 
     if (this.toggle) {
       if (!el.id) el.id = `fc-nav-${++uid}`;
       if (!this.toggle.hasAttribute("aria-controls")) this.toggle.setAttribute("aria-controls", el.id);
       if (!this.toggle.hasAttribute("aria-expanded")) this.toggle.setAttribute("aria-expanded", "true");
       this.toggle.addEventListener("click", this.onClick);
+      el.addEventListener("click", this.onChoose);
+      el.addEventListener("keydown", this.onKeydown);
+      el.addEventListener("focusout", this.onLeave);
+      this.scrim?.addEventListener("click", this.onScrim);
     }
     // Links and labels can change while collapsed, so each link's title is
     // also refreshed as the pointer or focus reaches it, just before it shows.
@@ -86,6 +114,11 @@ export class FutureCssNav {
    */
   destroy(): void {
     this.toggle?.removeEventListener("click", this.onClick);
+    this.root.removeEventListener("click", this.onChoose);
+    this.root.removeEventListener("keydown", this.onKeydown);
+    this.root.removeEventListener("focusout", this.onLeave);
+    this.scrim?.removeEventListener("click", this.onScrim);
+    if (this.ownsScrim) this.scrim?.remove();
     this.root.removeEventListener("pointerover", this.onReach);
     this.root.removeEventListener("focusin", this.onReach);
     if (markerOwner.get(this.root) === this) {
@@ -95,6 +128,37 @@ export class FutureCssNav {
       if (this.root.getAttribute("data-fc-bound") === "nav") this.root.removeAttribute("data-fc-bound");
     }
   }
+
+  /** Whether the expanded sidebar lies over the page: its frame is too narrow to share. */
+  get drawer(): boolean {
+    return this.expanded && this.scrim !== null && getComputedStyle(this.scrim).display !== "none";
+  }
+
+  /** Closes a drawer, moving focus that was inside it to the toggle, which stays shown. */
+  private closeDrawer(): void {
+    if (!this.drawer) return;
+    if (this.root.contains(this.root.ownerDocument.activeElement)) this.toggle?.focus();
+    this.setExpanded(false);
+  }
+
+  private readonly onChoose = (event: Event) => {
+    const link = (event.target as Element).closest(".fc-nav__link");
+    if (link && this.root.contains(link)) this.closeDrawer();
+  };
+
+  private readonly onKeydown = (event: KeyboardEvent) => {
+    if (event.key !== "Escape" || event.defaultPrevented || !this.drawer) return;
+    event.preventDefault();
+    this.closeDrawer();
+  };
+
+  private readonly onScrim = () => this.closeDrawer();
+
+  /** Tab out of a drawer, or focus moved by a script: close it, so the focus is never behind the scrim. */
+  private readonly onLeave = (event: FocusEvent) => {
+    const next = event.relatedTarget;
+    if (next instanceof Node && !this.root.contains(next)) this.closeDrawer();
+  };
 
   private readonly onReach = (event: Event) => {
     if (this.expanded) return;

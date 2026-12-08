@@ -25,7 +25,7 @@ accessibility contract, and an optional Rust/WASM layer.
 
 Fifty-four components have their CSS. The general set: button, form field and input
 group, checkbox / radio / switch, card, badge and tag, alert, dialog and side sheet,
-popover and tooltip, toast, tabs, breadcrumb, pagination, spinners (ring, arc,
+popover and tooltip, toast, tabs, breadcrumb, pagination, steps, spinners (ring, arc,
 typing dots, pulse, stream bars, orbit, sparkle), skeleton, progress, avatar, empty state, disclosure, navigation sidebar, data table with sorting, and description list. The AI-chat set: chat surface, message
 actions, agent status row, reasoning trace, citations and sources, suggested prompts, tool call / step
 trace, composer, context strip, select/listbox, code block, diff viewer, git surface,

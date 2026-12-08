@@ -3535,6 +3535,61 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
     } finally { await send('Emulation.clearDeviceMetricsOverride'); }
   });
 
+  it("keeps every step's marker and the current step's words at 320px in both directions", async () => {
+    try {
+      for (const width of [1280, 320]) {
+        await send('Emulation.setDeviceMetricsOverride', {width,height:900,deviceScaleFactor:1,mobile:false});
+        await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+        await new Promise(r => setTimeout(r, 800));
+        for (const dir of ['ltr', 'rtl']) {
+          const lists = await evaluate(`
+            document.documentElement.dir=${JSON.stringify(dir)};
+            await new Promise(r=>setTimeout(r,300));
+            const box=e=>e.getBoundingClientRect();
+            return [...document.querySelectorAll('#fx-steps .fc-steps')].map(list=>{
+              const l=box(list);
+              const steps=[...list.querySelectorAll('.fc-steps__step')].map(step=>{
+                const marker=box(step.querySelector('.fc-steps__marker')), text=box(step.querySelector('.fc-steps__text'));
+                return {current:step.getAttribute('aria-current')==='step',
+                  marker:{left:marker.left,right:marker.right,width:marker.width,inside:marker.left>=l.left-.5&&marker.right<=l.right+.5},
+                  text:text.width,
+                  shown:getComputedStyle(step.querySelector('.fc-steps__label')).display!=='none',
+                  numeral:getComputedStyle(step.querySelector('.fc-steps__marker'),'::before').content,
+                  line:step.nextElementSibling?getComputedStyle(step,'::after').backgroundColor:null,
+                  state:step.dataset.fcState??'upcoming'};
+              });
+              return {name:list.getAttribute('aria-label'),vertical:list.classList.contains('fc-steps--vertical'),narrow:l.width<32*16,
+                overflow:list.scrollWidth-list.clientWidth,page:document.documentElement.scrollWidth-document.documentElement.clientWidth,steps};
+            });
+          `);
+          assert.ok(lists.length >= 5, `${width}/${dir}: the steps fixture has its lists`);
+          for (const list of lists) {
+            const where = `${width}/${dir}/${list.name}`;
+            assert.ok(list.overflow <= 0, `${where}: the row needs no sideways scrolling (${list.overflow}px)`);
+            assert.ok(list.page <= 0, `${where}: the page needs no sideways scrolling (${list.page}px)`);
+            for (const step of list.steps) {
+              assert.ok(step.marker.width >= 20 && step.marker.inside, `${where}: every marker is drawn inside the row`);
+              assert.ok(step.shown, `${where}: every label stays in the accessibility tree`);
+              const words = list.vertical || !list.narrow || step.current;
+              if (words) assert.ok(step.text >= 24, `${where}: a step keeps its words on screen (${step.text}px)`);
+              else assert.ok(step.text <= 1, `${where}: a narrow row hides a step's words but keeps its marker (${step.text}px)`);
+            }
+            if (!list.vertical) {
+              const [first, second] = list.steps.map(step => step.marker);
+              assert.ok(dir === 'ltr' ? first.right <= second.left : first.left >= second.right, `${where}: the steps run with the text direction`);
+            }
+            for (const step of list.steps.filter(step => step.state === 'complete')) {
+              assert.equal(step.numeral, '"\u2713"', `${where}: a finished step's marker is a check`);
+            }
+            const lines = list.steps.filter(step => step.line);
+            const done = lines.find(step => step.state === 'complete'), open = lines.find(step => step.state === 'upcoming' && !step.current);
+            if (done && open) assert.notEqual(done.line, open.line, `${where}: the line a finished step leaves is coloured`);
+          }
+        }
+      }
+    } finally { await send('Emulation.clearDeviceMetricsOverride'); }
+  });
+
   it("scrolls a fixed pane across the top as a whole, so its list shows and a short window reaches the end of it", async () => {
     try {
       await send('Emulation.setDeviceMetricsOverride', {width:320,height:600,deviceScaleFactor:1,mobile:false});

@@ -221,6 +221,7 @@ The components needed for a real application, prioritized by frequency of use.
 - [x] Tabs, full keyboard contract (arrows, Home, End), RTL-aware arrows
 - [x] Menu / dropdown with focus management (the context menu)
 - [x] Pagination
+- [x] Steps (`fc-steps`: where someone is in an ordered task; done, current, upcoming and failed steps)
 - [x] Sidebar (`fc-nav`: links with `aria-current`, foldable groups, and an icon rail
   driven by the toggle's `aria-expanded`)
 

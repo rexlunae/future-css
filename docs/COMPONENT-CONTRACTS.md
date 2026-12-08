@@ -966,6 +966,32 @@ Native page links work; client-side paging belongs to the application. WASM is o
 
 Avoid hiding a small amount of content behind unnecessary pages.
 
+## steps
+
+### Anatomy
+
+The [complete markup and state examples](../demo/fixtures.html#fx-steps) define required parts, labels and attributes. Load `future-css/components/steps` with the token foundation.
+
+### States
+
+A step is upcoming until it says otherwise: `aria-current="step"` marks the step being worked on, `data-fc-state="complete"` a finished one and `data-fc-state="error"` one that needs attention. Hover, focus-visible and disabled follow the [shared state matrix](COMPONENTS.md#the-state-matrix) on the step's body.
+
+### Accessibility
+
+A named ordered list. The marker is decorative (`aria-hidden`), so a finished or failed step says so in visually hidden text inside its label ("Completed: ", "Needs attention: "). A step that can be returned to is a link or a button; one that cannot is a span. A narrow row keeps only the current step's words on screen and the others' words as their accessible names.
+
+### Internationalization
+
+Logical spacing follows `dir`, and the lines between steps run with the row. Labels wrap rather than truncate. Verify this fixture at 320px in both directions before adapting its markup.
+
+### No-JS fallback
+
+Pure CSS. Steps that are links work without script; moving between steps belongs to the application.
+
+### When not to use it
+
+Avoid steps for a task of one or two fields, or for sections someone can fill in any order: use a form with sections instead.
+
 ## popover
 
 ### Anatomy

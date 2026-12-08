@@ -75,7 +75,11 @@
     display: flex;
     flex: 1 1 0;
     flex-direction: column;
-    min-inline-size: 0;
+    /*
+     * In a narrow window an expanded sidebar gives way before the page does:
+     * the column keeps a usable width and the navigation takes what is left.
+     */
+    min-inline-size: min(var(--fc-app-main-min, 12rem), 70%);
     min-block-size: 0;
     block-size: 100%;
     overflow: hidden;
@@ -112,9 +116,11 @@
     block-size: 100%;
   }
 
+  /* Its groups wrap onto more rows when the page is too narrow for one. */
   .fc-page__header {
     display: flex;
     flex: none;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--fc-space-2);
     min-block-size: var(--fc-app-bar-size, var(--fc-space-12));
@@ -140,12 +146,17 @@
     align-items: center;
   }
 
+  /*
+   * The heading keeps room for its mark, some of the title and the detail. When
+   * the row cannot give it that, it moves to a row of its own, and so do the
+   * actions after it, instead of the title being squeezed to nothing.
+   */
   .fc-page__heading {
     display: flex;
-    flex: 1 1 auto;
+    flex: 1 1 var(--fc-page-heading-min, 12rem);
     align-items: center;
     gap: var(--fc-space-2);
-    min-inline-size: 0;
+    min-inline-size: min(var(--fc-page-heading-min, 12rem), 100%);
   }
 
   /* The page's icon on a small tile. Decorative: the title names the page. */
@@ -303,11 +314,17 @@
     padding: var(--fc-space-2) var(--fc-space-3) 0;
   }
 
+  /*
+   * A splitter can leave a pane a few characters wide. Its padding gives way
+   * and words break, so reading it never needs sideways scrolling.
+   */
   .fc-pane__body {
     flex: 1 1 0;
     min-block-size: 0;
-    padding: var(--fc-space-3);
+    padding-block: var(--fc-space-3);
+    padding-inline: min(var(--fc-space-3), 8%);
     overflow: auto;
+    overflow-wrap: anywhere;
     scrollbar-width: thin;
   }
 

@@ -1555,6 +1555,14 @@ a pane beside the page rather than in a second bar above it; settings and
 occasional forms go in a dialog. The page header and the pane header share a
 minimum height (`--fc-app-bar-size`), so their bottom edges form one line.
 
+In a narrow window the frame gives way in a fixed order. The main column keeps a
+usable width (`--fc-app-main-min`, 12rem, and never more than 70% of the frame), so
+an expanded sidebar takes what is left instead of covering the page. A page header
+that cannot fit its heading (`--fc-page-heading-min`, 12rem) beside the navigation
+and the actions wraps them onto rows of their own, so the title never shrinks to
+nothing. A pane body narrowed by a splitter reduces its padding and breaks words, so
+it never scrolls sideways.
+
 The title is one line and elides. Set `data-fc-truncated="true"` and a `title`
 with the full text whenever the name comes from data. Name the page with
 `aria-labelledby` pointing at its title, and each pane with its own title or an

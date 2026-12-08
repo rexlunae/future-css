@@ -3392,6 +3392,60 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
     } finally {await send('Emulation.clearDeviceMetricsOverride');}
   });
 
+  it("keeps the application frame usable at 320px in both directions", async () => {
+    try {
+      await send('Emulation.setDeviceMetricsOverride', {width:320,height:900,deviceScaleFactor:1,mobile:false});
+      await send('Page.navigate', {url: `${server.origin}/demo/fixtures.html`});
+      await new Promise(r => setTimeout(r, 800));
+      for (const dir of ['ltr', 'rtl']) {
+        const result = await evaluate(`
+          document.documentElement.dir=${JSON.stringify(dir)};
+          const settle=()=>new Promise(r=>setTimeout(r,500));
+          const box=e=>e.getBoundingClientRect();
+          const meet=(a,b)=>{const x=box(a),y=box(b);return x.left<y.right-.5&&y.left<x.right-.5&&x.top<y.bottom-.5&&y.top<x.bottom-.5;};
+          const inside=(e,frame)=>{const x=box(e),f=box(frame);return x.left>=f.left-.5&&x.right<=f.right+.5;};
+          const fixture=document.querySelector('#fx-app');
+          const frame=fixture.querySelector('.fc-app');
+          const header=frame.querySelector('.fc-page__header');
+          const title=header.querySelector('.fc-page__title');
+          const detail=header.querySelector('.fc-page__detail');
+          const actions=header.querySelector('.fc-page__actions');
+          const main=frame.querySelector('.fc-app__main');
+          const nav=frame.querySelector('.fc-nav');
+          const toggle=nav.querySelector('.fc-nav__toggle');
+          const measure=()=>({title:box(title).width,detailMeetsActions:meet(detail,actions),titleMeetsActions:meet(title,actions),
+            main:box(main).width,nav:box(nav).width,frame:box(frame).width,
+            contained:[title,detail,actions].every(e=>inside(e,main))});
+          const before=toggle.getAttribute('aria-expanded');
+          toggle.setAttribute('aria-expanded','false'); await settle();
+          const collapsed=measure();
+          toggle.setAttribute('aria-expanded','true'); await settle();
+          const expanded=measure();
+          toggle.setAttribute('aria-expanded',before);
+          const separator=fixture.querySelector('.fc-split [role=separator]');
+          separator.focus();
+          separator.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));
+          await settle();
+          const panes=[...separator.closest('.fc-split').querySelectorAll('.fc-pane__body')].map(b=>({client:b.clientWidth,scroll:b.scrollWidth}));
+          separator.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true}));
+          return {collapsed,expanded,panes,value:separator.getAttribute('aria-valuenow')};
+        `);
+        for (const [state, measured] of [['collapsed', result.collapsed], ['expanded', result.expanded]] as const) {
+          assert.ok(measured.title >= 32, `${dir}/${state}: the title keeps a readable width, got ${measured.title}`);
+          assert.equal(measured.detailMeetsActions, false, `${dir}/${state}: the detail runs under the actions`);
+          assert.equal(measured.titleMeetsActions, false, `${dir}/${state}: the title runs under the actions`);
+          assert.equal(measured.contained, true, `${dir}/${state}: the heading and actions stay inside the column`);
+          assert.ok(measured.main >= measured.frame * 0.6, `${dir}/${state}: the page keeps most of the frame, got ${measured.main} of ${measured.frame}`);
+        }
+        assert.ok(result.expanded.nav > result.collapsed.nav, `${dir}: the expanded sidebar is wider than the rail`);
+        assert.ok(result.panes.length > 0, `${dir}: the split has a pane to measure`);
+        for (const pane of result.panes) {
+          assert.ok(pane.scroll <= pane.client, `${dir}: a pane narrowed to ${pane.client}px scrolls sideways (${pane.scroll}px), separator at ${result.value}`);
+        }
+      }
+    } finally { await send('Emulation.clearDeviceMetricsOverride'); }
+  });
+
   it("renders all fixtures under reduced motion and forced colors", async () => {
     try {
       await send("Page.navigate", { url: `${server.origin}/demo/fixtures.html` });

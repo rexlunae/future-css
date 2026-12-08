@@ -34,7 +34,9 @@
  *
  * Every part reads a custom property the step sets for its state, so no part
  * needs a descendant selector and a consumer can restyle a state by setting
- * the same properties.
+ * the same properties. Words follow the surface's contextual ink
+ * (--fc-content-fg, -muted, -danger), so steps stay readable on a feature card
+ * or an alert.
  */
 
 @layer fc.components {
@@ -121,7 +123,7 @@
     --fc-steps-marker-border: var(--fc-color-success-border);
     --fc-steps-marker-content: "\2713";
     --fc-steps-line: var(--fc-color-success-border);
-    --fc-steps-label-fg: var(--fc-color-text-default);
+    --fc-steps-label-fg: var(--fc-content-fg, var(--fc-color-text-default));
   }
 
   .fc-steps__step[data-fc-state="error"] {
@@ -129,7 +131,7 @@
     --fc-steps-marker-fg: var(--fc-color-danger-text);
     --fc-steps-marker-border: var(--fc-color-danger-border);
     --fc-steps-marker-content: "!";
-    --fc-steps-label-fg: var(--fc-color-danger-text);
+    --fc-steps-label-fg: var(--fc-content-danger, var(--fc-color-danger-text));
   }
 
   /* After the states: a finished step that is open again is the current one. */
@@ -137,7 +139,7 @@
     --fc-steps-marker-bg: var(--fc-color-accent-bg);
     --fc-steps-marker-fg: var(--fc-color-text-on-accent);
     --fc-steps-marker-border: var(--fc-color-accent-bg);
-    --fc-steps-label-fg: var(--fc-color-text-default);
+    --fc-steps-label-fg: var(--fc-content-fg, var(--fc-color-text-default));
     --fc-steps-label-weight: var(--fc-font-weight-semibold);
   }
 
@@ -184,7 +186,7 @@
     inline-size: var(--fc-steps-marker-size, 1.75rem);
     block-size: var(--fc-steps-marker-size, 1.75rem);
     background-color: var(--fc-steps-marker-bg, transparent);
-    color: var(--fc-steps-marker-fg, var(--fc-color-text-muted));
+    color: var(--fc-steps-marker-fg, var(--fc-content-muted, var(--fc-color-text-muted)));
     border: var(--fc-border-width-thin) solid var(--fc-steps-marker-border, var(--fc-color-border-strong));
     border-radius: var(--fc-radius-full);
     font-size: var(--fc-font-size-xs);
@@ -214,7 +216,7 @@
   }
 
   .fc-steps__label {
-    color: var(--fc-steps-label-fg, var(--fc-color-text-muted));
+    color: var(--fc-steps-label-fg, var(--fc-content-muted, var(--fc-color-text-muted)));
     font-weight: var(--fc-steps-label-weight, var(--fc-font-weight-medium));
     text-decoration: var(--fc-steps-label-decoration, none);
     text-underline-offset: 0.2em;
@@ -223,7 +225,7 @@
 
   /* What was chosen in a finished step, or what an upcoming one asks for. */
   .fc-steps__hint {
-    color: var(--fc-color-text-muted);
+    color: var(--fc-content-muted, var(--fc-color-text-muted));
     font-size: var(--fc-font-size-xs);
     overflow-wrap: anywhere;
   }

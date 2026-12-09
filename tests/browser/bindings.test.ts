@@ -3243,6 +3243,60 @@ describe("bindings in a real browser", { skip: chromePath ? false : "no Chrome f
     assert.equal(result.after, "none", "closing must hide the dialog after its exit transition");
   });
 
+  it("sizes a dialog to its content and scrolls the body only past the window", async () => {
+    const result = await evaluate(`
+      const make = (rows) => {
+        const dlg = document.createElement('dialog');
+        dlg.className = 'fc-dialog';
+        dlg.setAttribute('aria-label', 'Sizing test');
+        dlg.innerHTML = '<header class="fc-dialog__header"><h2 class="fc-dialog__title">Sizing</h2></header>'
+          + '<div class="fc-dialog__body"></div>'
+          + '<footer class="fc-dialog__footer"><button type="button">Done</button></footer>';
+        const body = dlg.querySelector('.fc-dialog__body');
+        for (let i = 0; i < rows; i++) {
+          const field = document.createElement('p');
+          field.style.blockSize = '40px';
+          field.style.margin = '0';
+          field.textContent = 'Field ' + i;
+          body.append(field);
+        }
+        document.body.append(dlg);
+        dlg.showModal();
+        return { dlg, body };
+      };
+      const measure = ({ dlg, body }) => {
+        const box = dlg.getBoundingClientRect();
+        const footer = dlg.querySelector('.fc-dialog__footer').getBoundingClientRect();
+        const out = {
+          basis: getComputedStyle(body).flexBasis,
+          body: body.clientHeight,
+          content: body.scrollHeight,
+          top: box.top,
+          bottom: box.bottom,
+          footerBottom: footer.bottom,
+          view: innerHeight,
+        };
+        dlg.close();
+        dlg.remove();
+        return out;
+      };
+      const short = measure(make(3));
+      const tall = measure(make(80));
+      return { short, tall };
+    `);
+    const { short, tall } = result as {
+      short: Record<string, number | string>;
+      tall: Record<string, number | string>;
+    };
+    assert.equal(short.basis, "auto", "a 0% basis collapses the body in WebKit");
+    assert.equal(short.body, short.content, "a short dialog shows all of its content without scrolling");
+    assert.ok((short.body as number) >= 3 * 40, "the body is as tall as its fields");
+    assert.ok((tall.content as number) > (tall.body as number), "a dialog taller than the window scrolls its body");
+    assert.ok((tall.body as number) > 100, "the body keeps a usable height when it scrolls");
+    assert.ok((tall.top as number) >= 0 && (tall.bottom as number) <= (tall.view as number), "the dialog stays inside the window");
+    assert.ok((tall.footerBottom as number) <= (tall.bottom as number) + 0.5, "the actions stay visible");
+  });
+
   // ------------------------------------------------------------------ card
 
   it("lays a card out by its own width, not the viewport's", async () => {

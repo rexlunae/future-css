@@ -168,9 +168,15 @@
    * Only the body scrolls, so the title and the actions stay visible however
    * long the content is. `overscroll-behavior` keeps a scroll that reaches the
    * end from chaining to the page behind.
+   *
+   * The body's basis is its content (`auto`), so the dialog grows to fit what
+   * it holds and the body shrinks, then scrolls, only once the dialog meets its
+   * maximum height. A 0% basis (`flex: 1`) collapses the body to nothing in
+   * WebKit, where a column whose height comes from its content resolves that
+   * percentage to zero.
    */
   .fc-dialog__body {
-    flex: 1;
+    flex: 1 1 auto;
     min-block-size: 0;
     overflow-y: auto;
     overscroll-behavior: contain;

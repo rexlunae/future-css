@@ -12,9 +12,19 @@
   .fc-choice:has(:disabled), .fc-choice:has([aria-disabled="true"]) { background-color: var(--fc-color-disabled-bg); color: var(--fc-color-disabled-fg); cursor: not-allowed; }
   .fc-choice__content { display: grid; gap: var(--fc-space-1); min-inline-size: 0; overflow-wrap: anywhere; }
   .fc-choice__description { font-size: var(--fc-font-size-sm); color: inherit; }
+  .fc-fieldset { display: flex; flex-direction: column; gap: var(--fc-space-3); min-inline-size: 0; margin: 0; padding: var(--fc-space-4); border: var(--fc-border-width-thin) solid var(--fc-color-border-subtle); border-radius: var(--fc-radius-lg); background-color: var(--fc-color-bg-subtle); }
+  .fc-fieldset:disabled { opacity: var(--fc-opacity-disabled, 0.65); }
+  .fc-fieldset__legend { padding-inline: var(--fc-space-1); font-size: var(--fc-font-size-sm); font-weight: var(--fc-font-weight-semibold); color: var(--fc-content-fg, var(--fc-color-text-default)); }
+  .fc-fieldset__hint { margin: 0; font-size: var(--fc-font-size-sm); color: var(--fc-content-muted, var(--fc-color-text-muted)); }
+  .fc-file-button { position: relative; }
+  .fc-file-button__input { position: absolute; inline-size: var(--fc-space-px); block-size: var(--fc-space-px); margin: calc(-1 * var(--fc-space-px)); padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .fc-file-button:has(.fc-file-button__input:focus-visible) { outline: var(--fc-border-width-focus) solid var(--fc-color-focus-ring); outline-offset: var(--fc-space-0-5); }
+  .fc-file-button:has(.fc-file-button__input:disabled) { background-color: var(--fc-color-disabled-bg); color: var(--fc-color-disabled-fg); border-color: var(--fc-color-disabled-border); cursor: not-allowed; pointer-events: none; }
   @media (forced-colors: active) {
     .fc-choice { border-color: ButtonBorder; }
     .fc-choice:has(:checked) { outline: var(--fc-border-width-thin) solid Highlight; }
     .fc-choice:has(:disabled) { color: GrayText; }
+    .fc-fieldset { border-color: FieldText; }
+    .fc-fieldset:disabled, .fc-file-button:has(.fc-file-button__input:disabled) { border-color: GrayText; color: GrayText; }
   }
 }

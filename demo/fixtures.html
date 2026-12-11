@@ -245,6 +245,29 @@
           </div>
         </div>
       </figure>
+      <figure class="fx__state" data-fx-state="fieldset and file button">
+        <figcaption class="fx__caption">fieldset and file button</figcaption>
+        <div class="fx__body">
+          <fieldset class="fc-fieldset">
+            <legend class="fc-fieldset__legend">Attachments</legend>
+            <p class="fc-fieldset__hint">Choose one or more files to attach.</p>
+            <div class="fc-cluster">
+              <label class="fc-btn fc-btn--secondary fc-file-button">
+                Choose file
+                <input class="fc-file-button__input" type="file" multiple>
+              </label>
+              <span class="fc-file-button__status" aria-live="polite">No files chosen</span>
+            </div>
+          </fieldset>
+          <fieldset class="fc-fieldset" disabled>
+            <legend class="fc-fieldset__legend">Locked group</legend>
+            <label class="fc-btn fc-btn--secondary fc-file-button">
+              Unavailable
+              <input class="fc-file-button__input" type="file" disabled>
+            </label>
+          </fieldset>
+        </div>
+      </figure>
     </div>
   </section>
 

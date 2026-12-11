@@ -111,4 +111,16 @@ new FutureCssGitSurface({ root: "#fx-git-unborn", branch: null, entries: TREE.sl
 
 for (const input of document.querySelectorAll(".fx-indeterminate")) input.indeterminate = true;
 
+for (const input of document.querySelectorAll(".fc-file-button__input")) {
+  const status = input.closest(".fc-fieldset, .fc-cluster")?.querySelector(".fc-file-button__status");
+  if (!status) continue;
+  const emptyText = status.textContent || "No files chosen";
+  const update = () => {
+    const names = Array.from(input.files ?? [], (file) => file.name);
+    status.textContent = names.length > 0 ? names.join(", ") : emptyText;
+  };
+  input.addEventListener("change", update);
+  input.form?.addEventListener("reset", () => queueMicrotask(update));
+}
+
 document.documentElement.dataset.fxReady = "true";

@@ -210,6 +210,5 @@ AGENTS.md          Operating instructions for autonomous contributors
 
 ## License
 
-MIT
-
+MITNC — see [LICENSE](LICENSE)
 Twenty-one stock designs ship in the optional themes stylesheet, including Helix. The theme picker supports independent palettes and schemes, validated custom TOML, versioned installation, and explicit schema migrations. See [the theme guide](docs/THEMES.md).

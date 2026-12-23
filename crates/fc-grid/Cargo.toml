@@ -16,7 +16,7 @@ description = "Grid, cell and selection model for future-css"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license.workspace = true
+license-file.workspace = true
 repository.workspace = true
 authors.workspace = true
 

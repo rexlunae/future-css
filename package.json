@@ -2,7 +2,7 @@
   "name": "future-css",
   "version": "0.0.0",
   "description": "A modern, accessible CSS design system with components for AI chat and general applications",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "engines": {
     "node": ">=22.6.0"

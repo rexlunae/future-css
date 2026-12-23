@@ -16,7 +16,7 @@ description = "Custom theme validation, TOML and design overrides for the future
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license.workspace = true
+license-file.workspace = true
 repository.workspace = true
 authors.workspace = true
 

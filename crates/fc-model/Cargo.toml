@@ -37,3 +37,9 @@ serde = { workspace = true }
 # through a sibling's default.
 default = ["bindgen"]
 bindgen = ["dep:wasm-bindgen", "fc-core/bindgen"]
+
+[dev-dependencies]
+veritest.workspace = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(rustc_lab_caps)'] }

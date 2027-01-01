@@ -45,3 +45,9 @@ bindgen = ["dep:wasm-bindgen"]
 # its own handler, and the two collide. build:wasm builds the bare crates on
 # their own, with this on.
 bare = ["dep:dlmalloc"]
+
+[dev-dependencies]
+veritest.workspace = true
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(check_capabilities)'] }

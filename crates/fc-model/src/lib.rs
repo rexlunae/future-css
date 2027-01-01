@@ -36,10 +36,12 @@ pub struct Range16 {
 }
 
 impl Range16 {
+    #[cfg_attr(check_capabilities, cap::forbid_ambient_effects)]
     pub fn len(&self) -> usize {
         self.end - self.start
     }
 
+    #[cfg_attr(check_capabilities, cap::forbid_ambient_effects)]
     pub fn is_empty(&self) -> bool {
         self.start == self.end
     }

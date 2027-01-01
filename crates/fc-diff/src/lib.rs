@@ -67,7 +67,7 @@ pub enum DiffKind {
 impl DiffKind {
     /// The wire encoding: a single character, so the JS side can rebuild the
     /// label without a table lookup.
-    #[cfg_attr(rustc_lab_caps, cap::forbid_ambient_effects)]
+    #[cfg_attr(check_capabilities, cap::forbid_ambient_effects)]
     pub fn as_str(self) -> &'static str {
         match self {
             DiffKind::Equal => "equal",

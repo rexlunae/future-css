@@ -49,7 +49,7 @@ dlmalloc = { version = "0.2", features = ["global"] }
 wasm-bindgen-futures = "0.4"
 serde = { version = "1", features = ["derive"] }
 console_error_panic_hook = "0.1"
-veritest = { git = "https://github.com/rexlunae/veritest.git", rev = "c8fb1233e1567b0e4f6ecfd31279ba0a9a9ac432" }
+veritest = "0.1"
 
 # Size is a design constraint here, not a preference: these modules ship over
 # the network and are instantiated on the main thread. opt-level="z" plus LTO

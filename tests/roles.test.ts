@@ -139,6 +139,16 @@ describe("type roles", () => {
     }
   });
 
+  it("leaves body full-width in base.css", () => {
+    // Capping body at a reading measure squeezes masthead, sidebar, and app shells.
+    const base = read("base.css");
+    const bodyRule = base.match(/^\s*body\s*\{([^}]*)\}/m)?.[1] ?? "";
+    assert.ok(bodyRule, "body rule missing from base.css");
+    assert.doesNotMatch(bodyRule, /\bmax-inline-size\s*:/, "base.css must not cap body max-inline-size");
+    assert.doesNotMatch(bodyRule, /\bmargin-inline\s*:\s*auto\b/, "base.css must not center body with margin-inline: auto");
+    assert.match(bodyRule, /\bmargin\s*:\s*0\b/, "base.css should zero body margin");
+  });
+
   const tokensPath = join(root, "dist", "tokens.css");
   it("defines every role and its tracking in tokens.css", { skip: existsSync(tokensPath) ? false : "run `npm run build` first" }, () => {
     const tokens = readFileSync(tokensPath, "utf8");

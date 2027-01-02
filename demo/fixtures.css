@@ -4,9 +4,8 @@
  * rules anyway: tokens only, logical properties only.
  */
 
-/* The base layer caps body at a reading measure; a fixture sheet wants the width. */
+/* Fixture sheet chrome sits flush against the viewport. */
 body {
-  max-inline-size: none;
   margin: 0;
   padding: 0;
 }

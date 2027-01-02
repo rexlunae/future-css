@@ -56,14 +56,12 @@
     -webkit-font-smoothing: antialiased;
 
     /*
-     * Line length. A measure of roughly 65-75 characters is comfortable for
-     * sustained reading; without a max-width, prose is unreadable on a wide
-     * monitor. Applied here rather than to <p> so it does not constrain
-     * full-bleed layouts.
+     * Keep body full-width and flush to the viewport so full-bleed application
+     * shells (masthead, sidebar, workbench, .fc-app) work out of the box.
+     * Prose and document views opt into a reading measure via .fc-container,
+     * .fc-container--narrow, or var(--fc-size-content-max).
      */
-    max-inline-size: var(--fc-size-content-max);
-    margin-inline: auto;
-    padding-inline: var(--fc-space-4);
+    margin: 0;
   }
 
   /*
